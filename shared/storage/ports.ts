@@ -71,6 +71,8 @@ export interface EventDetail {
   page?: string;
   source?: string;
   session?: string;
+  /** Two-letter country code Cloudflare gives each request, e.g. "US". */
+  country?: string;
 }
 export interface EventLog {
   record(kind: EventKind, at: string, detail?: EventDetail): Promise<void>;

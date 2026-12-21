@@ -7,7 +7,7 @@ export const TABS = {
   subscribers: { name: "Subscribers", columns: ["email", "region", "status", "consent_at", "consent_ip", "form_text_version", "unsubscribe_token", "created_at", "source"] },
   sends: { name: "Sends", columns: ["issue_id", "email", "status", "at", "error"] },
   issues: { name: "Issues", columns: ["issue_id", "region", "send_date", "calls", "recipients", "call_ids"] },
-  events: { name: "Events", columns: ["at", "kind", "region", "call_id", "issue_id", "status", "page", "source", "session"] },
+  events: { name: "Events", columns: ["at", "kind", "region", "call_id", "issue_id", "status", "page", "source", "session", "country"] },
   runs: { name: "Runs", columns: ["at", "job", "result", "summary"] },
 } as const;
 

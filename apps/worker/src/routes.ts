@@ -95,7 +95,7 @@ export const ROUTES: Route[] = [
     match: exact("/api/track"),
     handle: async ({ app, req, later }) => {
       const ev = parseTracked(await req.json().catch(() => null));
-      if (ev) later(app.storage.events.record(ev.kind, nowIso(), { page: ev.page, source: ev.source, session: ev.session }));
+      if (ev) later(app.storage.events.record(ev.kind, nowIso(), { page: ev.page, source: ev.source, session: ev.session, country: countryOf(req) }));
       return new Response(null, { status: 204 });
     },
   },
@@ -166,4 +166,10 @@ export function route(method: string, path: string): { route: Route; param: stri
     if (param !== null) return { route: r, param };
   }
   return null;
+}
+
+/** The visitor's two-letter country code from Cloudflare (no IP is kept), or "" when unknown. */
+function countryOf(req: Request): string {
+  const c = (req as Request & { cf?: { country?: unknown } }).cf?.country;
+  return typeof c === "string" && /^[A-Z]{2}$/.test(c) ? c : "";
 }

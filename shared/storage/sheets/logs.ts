@@ -57,7 +57,7 @@ export class SheetEventLog implements EventLog {
   constructor(private readonly sheets: SheetsClient) {}
   async record(kind: EventKind, at: string, d: EventDetail = {}): Promise<void> {
     await this.sheets.appendValues(`${TABS.events.name}!A1`, [
-      [at, kind, d.region ?? "", d.callId ?? "", d.issueId ?? "", d.status ?? "", d.page ?? "", d.source ?? "", d.session ?? ""],
+      [at, kind, d.region ?? "", d.callId ?? "", d.issueId ?? "", d.status ?? "", d.page ?? "", d.source ?? "", d.session ?? "", d.country ?? ""],
     ]);
   }
 }

@@ -56,7 +56,7 @@ describe("funnel events", () => {
     const { app, events } = fakeApp();
     expect((await run(app, "POST", "/api/track", JSON.stringify({ kind: "form_focus", page: "/", source: "instagram.com", session: "abc123def456" }))).status).toBe(204);
     expect((await run(app, "POST", "/api/track", "garbage")).status).toBe(204);
-    expect(events).toEqual([{ kind: "form_focus", d: { page: "/", source: "instagram.com", session: "abc123def456" } }]);
+    expect(events).toEqual([{ kind: "form_focus", d: { page: "/", source: "instagram.com", session: "abc123def456", country: "" } }]);
   });
 
   it("counts a signup only when it succeeds, tagged with its source", async () => {
