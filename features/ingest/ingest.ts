@@ -95,8 +95,15 @@ export async function ingest(rawRows: Record<string, unknown>[], ctx: IngestCont
       }
     }
 
-    const id = await shortHash(url);
     const altKey = await shortHash(`${squash(row.organization)}|${squash(row.title)}|${row.deadline}`);
+    // One page can list several calls (a gallery's "news" page). The id is the link, unless another call with a
+    // different title and deadline already has that link: then the title is part of the id too.
+    // A reworded title for the same call keeps its deadline, so it still matches the first one.
+    const urlId = await shortHash(url);
+    const sameUrl = byId.get(urlId);
+    const id = sameUrl && squash(sameUrl.title) !== squash(row.title) && sameUrl.deadline !== row.deadline
+      ? await shortHash(`${url}#${squash(row.title)}`)
+      : urlId;
     const match = byId.get(id) ?? byAlt.get(altKey);
 
     if (match && batch.has(match.id)) {

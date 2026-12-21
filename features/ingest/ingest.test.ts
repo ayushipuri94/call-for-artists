@@ -97,4 +97,23 @@ describe("ingest", () => {
     expect(batch.inserts).toHaveLength(1);
     expect(batch.warnings.some((w) => w.message.includes("duplicate"))).toBe(true);
   });
+
+  it("keeps several calls listed on one page, but still matches a reworded title for the same call", async () => {
+    const page = "https://4culture.org/news";
+    const first = await ingest(
+      [
+        { ...good, url: page, title: "Lynchian", deadline: "2027-01-31" },
+        { ...good, url: page, title: "I See Red", deadline: "2027-04-30" },
+        { ...good, url: page, title: "Lynchian!", deadline: "2027-01-31" }, // same call, reworded
+      ],
+      ctx(),
+    );
+    expect(first.inserts.map((o) => o.title)).toEqual(["Lynchian", "I See Red"]);
+    const again = await ingest(
+      [{ ...good, url: page, title: "I See Red", deadline: "2027-04-30" }],
+      ctx({ existing: first.inserts, now: "2026-12-28T14:00:00Z" }),
+    );
+    expect(again.inserts).toHaveLength(0);
+    expect(again.updates).toHaveLength(1);
+  });
 });
