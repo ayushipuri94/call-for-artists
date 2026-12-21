@@ -68,3 +68,14 @@ describe("funnel events", () => {
     expect(subs.get("a@b.co").source).toBe("instagram.com");
   });
 });
+
+describe("canonical addresses", async () => {
+  const { canonicalPath } = await import("./index");
+  it("gives every page exactly one address", () => {
+    expect(canonicalPath("/calls-for-artists", "/calls-for-artists")).toBe("/calls-for-artists/");
+    expect(canonicalPath("/calls-for-artists/", "/calls-for-artists")).toBe("/calls-for-artists/");
+    expect(canonicalPath("/calls-for-artists/seattle/", "/calls-for-artists")).toBe("/calls-for-artists/seattle");
+    expect(canonicalPath("/calls-for-artists/Seattle", "/calls-for-artists")).toBe("/calls-for-artists/seattle");
+    expect(canonicalPath("/calls-for-artists/seattle", "/calls-for-artists")).toBe("/calls-for-artists/seattle");
+  });
+});

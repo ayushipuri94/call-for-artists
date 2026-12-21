@@ -50,3 +50,13 @@ describe("front door hand-over", () => {
     expect(await res.text()).toBe("full:/calls-for-artists/seattle");
   });
 });
+
+describe("front door addresses", () => {
+  it("sends http and www to https on the plain domain, keeping the path", async () => {
+    for (const u of ["http://ayushidrawsablank.com/calls-for-artists/seattle?x=1", "https://www.ayushidrawsablank.com/calls-for-artists/seattle?x=1"]) {
+      const res = await worker.fetch(new Request(u), {});
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe("https://ayushidrawsablank.com/calls-for-artists/seattle?x=1");
+    }
+  });
+});

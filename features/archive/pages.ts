@@ -11,6 +11,7 @@ import { cardList, errorMessage, faqList, igLink, pageTitle, signupForm, trustNo
 import { layout, type SiteConfig } from "./ui/layout";
 import { FAQ } from "./faq";
 import { placePageData, placeSummary, websiteData } from "./geo";
+import { monthYear } from "../../shared/dates";
 
 export type { SiteConfig } from "./ui/layout";
 export { callCard, igLink } from "./ui/components";
@@ -20,7 +21,7 @@ const cityNames = REGION_KEYS.map((r) => REGIONS[r].label).join(" and ");
 /** Home: title and intro, then the form (left) and where the calls come from (right). */
 export function landingPage(cfg: SiteConfig, error?: string): string {
   return layout(cfg, {
-    title: `${theme.productName} Weekly open calls for artists in ${cityNames}`,
+    title: `Open calls for artists in ${cityNames} | ${theme.productName}`,
     description: `The best open calls for visual artists in ${cityNames}: exhibitions, grants, residencies, public art, group events and art walks. Free weekly email.`,
     path: "/",
     data: websiteData(cfg),
@@ -43,7 +44,8 @@ export function placePage(cfg: SiteConfig, place: RegionCode, calls: Opportunity
   const open = openCallsIn(calls, place, today);
   const isRemote = place === "remote";
   return layout(cfg, {
-    title: isRemote ? `Remote open calls for artists (${open.length} open now)` : `Open calls for artists in ${info.label} (${open.length} open now)`,
+    // Search-friendly: the phrase people type first, then the count and month so results look fresh.
+    title: `${isRemote ? "Remote calls for artists" : `Calls for artists in ${info.label}`}: ${open.length} open now (${monthYear(today)})`,
     description: `${open.length} ${isRemote ? "remote and online open calls for visual artists" : `open calls for visual artists in ${info.long}`}. Exhibitions, grants, residencies and public art, updated every week.`,
     path: `/${place}`,
     data: placePageData(cfg, place, open, today),

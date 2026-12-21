@@ -13,6 +13,12 @@ const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // One address for everything: https, no www.
+    if (url.protocol === "http:" || url.hostname.startsWith("www.")) {
+      url.protocol = "https:";
+      url.hostname = url.hostname.replace(/^www\./, "");
+      return Response.redirect(url.toString(), 301);
+    }
     // Once the full Worker is live, CI adds a FULL service binding and it serves the whole site.
     if (env.FULL && (url.pathname === BASE || url.pathname.startsWith(`${BASE}/`))) return env.FULL.fetch(request);
     if (url.pathname === `${BASE}/api/subscribe` && request.method === "POST") return subscribe(request, env, url);

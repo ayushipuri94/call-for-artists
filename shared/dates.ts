@@ -7,5 +7,11 @@ export function prettyDate(iso: string): string {
   return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
 
+/** "2026-12-21" -> "Dec 2026". */
+export function monthYear(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 /** Today's date (YYYY-MM-DD) in a timezone. */
 export const todayIn = (timeZone: string, d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(d);

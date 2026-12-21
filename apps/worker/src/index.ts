@@ -9,17 +9,34 @@ import { jobsDue, runJob } from "./scheduler";
 
 export type { Env } from "./env";
 
+/** "/base" -> "/base/", "/base/Seattle/" -> "/base/seattle". The home page keeps its slash; other pages have none. */
+export function canonicalPath(pathname: string, base: string): string {
+  if (pathname === base) return `${base}/`;
+  const rest = pathname.slice(base.length);
+  if (rest === "/") return pathname;
+  return base + rest.replace(/\/+$/, "").toLowerCase();
+}
+
+const headless = (res: Response, isHead: boolean) => (isHead ? new Response(null, res) : res);
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const app = buildApp(env);
     const url = new URL(req.url);
     const base = app.site.basePath;
     if (base && !url.pathname.startsWith(base)) return new Response("Not found", { status: 404 });
+    // One address per page, so search engines never see duplicates.
+    const canonical = canonicalPath(url.pathname, base);
+    if (canonical !== url.pathname && (req.method === "GET" || req.method === "HEAD"))
+      return Response.redirect(`${url.origin}${canonical}${url.search}`, 301);
     const path = url.pathname.slice(base.length) || "/";
-    const found = route(req.method, path);
-    if (!found) return notFound(app);
+    // HEAD is GET without the body (link checkers and some crawlers use it).
+    const isHead = req.method === "HEAD";
+    const found = route(isHead ? "GET" : req.method, path);
+    if (!found) return headless(notFound(app), isHead);
     try {
-      return await found.route.handle({ app, req, url, param: found.param, later: (p) => ctx.waitUntil(p.catch(console.error)) });
+      const res = await found.route.handle({ app, req, url, param: found.param, later: (p) => ctx.waitUntil(p.catch(console.error)) });
+      return headless(res, isHead);
     } catch (err) {
       console.error(err);
       return new Response("Something went wrong. Please try again in a minute.", { status: 500 });
