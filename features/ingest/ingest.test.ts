@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { ingest, type IngestContext } from "./ingest";
+import { cleanUrl, isFreeEntry } from "./normalize";
+
+const ctx = (over: Partial<IngestContext> = {}): IngestContext => ({
+  today: "2026-12-21",
+  knownHosts: ["4culture.org"],
+  existing: [],
+  now: "2026-12-21T14:00:00Z",
+  ...over,
+});
+
+const good = {
+  title: "2027 Public Art Roster",
+  organization: "4Culture",
+  url: "https://www.4culture.org/roster/?utm_source=ig",
+  deadline: "2027-02-14",
+  region: "Seattle",
+  summary: "Join the roster for public art commissions across King County.",
+  entry_fee: "0",
+  city: "",
+};
+
+describe("normalize", () => {
+  it("cleans tracking params, www and trailing slash", () => {
+    expect(cleanUrl("https://WWW.Example.org/call/?utm_source=x&b=2&a=1#top")).toBe(
+      "https://example.org/call?a=1&b=2",
+    );
+  });
+  it("reads entry fees", () => {
+    expect(isFreeEntry("0")).toBe(true);
+    expect(isFreeEntry("Free")).toBe(true);
+    expect(isFreeEntry("$0.00")).toBe(true);
+    expect(isFreeEntry("35 USD")).toBe(false);
+    expect(isFreeEntry(undefined)).toBe(false);
+  });
+});
+
+describe("ingest", () => {
+  it("accepts a good row, cleaning region case and blanks", async () => {
+    const r = await ingest([good], ctx());
+    expect(r.rejected).toEqual([]);
+    expect(r.inserts).toHaveLength(1);
+    expect(r.inserts[0]).toMatchObject({ region: "seattle", isFree: true, url: "https://4culture.org/roster" });
+    expect(r.inserts[0]?.city).toBeUndefined();
+  });
+
+  it("rejects missing fields, bad dates and past deadlines with row numbers", async () => {
+    const r = await ingest(
+      [
+        { ...good, title: "" },
+        { ...good, deadline: "2027-02-30" },
+        { ...good, deadline: "2026-12-01" },
+        { ...good, deadline: "Feb 14" },
+      ],
+      ctx(),
+    );
+    expect(r.inserts).toHaveLength(0);
+    expect(r.rejected.map((x) => x.rowNumber)).toEqual([2, 3, 4, 5]);
+    expect(r.rejected[2]?.reasons[0]).toContain("has passed");
+  });
+
+  it("flags hosts not on the source list but keeps them", async () => {
+    const r = await ingest([{ ...good, url: "https://randomblog.example/call" }], ctx());
+    expect(r.inserts).toHaveLength(1);
+    expect(r.warnings[0]?.message).toContain("not on the source list");
+  });
+
+  it("dedups within a batch and against stored calls", async () => {
+    const first = await ingest([good], ctx());
+    const stored = first.inserts;
+    const again = await ingest(
+      [
+        { ...good, url: "https://4culture.org/roster" }, // same URL, cleaned
+        { ...good, url: "https://callforentry.org/x/123", title: "2027 public-art roster!" }, // same call elsewhere
+      ],
+      ctx({ existing: stored, now: "2026-12-28T14:00:00Z" }),
+    );
+    expect(again.inserts).toHaveLength(0);
+    expect(again.updates).toHaveLength(2);
+    expect(again.updates[0]?.lastSeen).toBe("2026-12-28T14:00:00Z");
+
+    const batch = await ingest([good, good], ctx());
+    expect(batch.inserts).toHaveLength(1);
+    expect(batch.warnings.some((w) => w.message.includes("duplicate"))).toBe(true);
+  });
+});
