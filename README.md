@@ -21,22 +21,35 @@ Muse finds calls on Sunday evening and writes them to the Inbox tab of the Googl
 | `pnpm send:test you@x.com` | Email this week's issue to just you |
 | `pnpm deploy` | Deploy the Worker |
 
-## Layout
-Organized by feature. Each folder in `features/` owns its logic, routes, jobs and tests. `apps/worker` is the one entry point that wires them together; `shared/` holds types, config and the Sheets client.
+## How the code is organized
 
-| Folder | What it does |
-| --- | --- |
-| features/signup | Signup form + API |
-| features/unsubscribe | One-click unsubscribe |
-| features/collect | Source list + Muse instructions |
-| features/ingest | Validate, dedup, store |
-| features/curate | Match + rank |
-| features/newsletter | Template, build, send |
-| features/archive | Website pages, sitemap, SEO |
-| features/analytics | Visits, signups, opens, clicks |
-| features/monitoring | Run log + alerts |
+Three layers, each depending only on the one below it through interfaces:
 
-The Muse hand-off contract is `shared/types/opportunity.ts`.
+```
+apps/worker/            entry point: wires everything together, nothing else
+  src/container.ts      the ONLY place that picks Google Sheets / Amazon SES / Turnstile
+  src/routes.ts         route table: add a page = add a route
+  src/scheduler.ts      Monday jobs (DST-safe)
+features/               what the product does, one folder per feature
+  ingest/               WeeklyIngest: Inbox -> Calls / Rejects (pure rules in ingest.ts)
+  curate/               picking each week's issue; callView = how a call is described
+  newsletter/           WeeklySend, email template, mailer (SES)
+  archive/              website: ui/styles, ui/layout, ui/components, pages
+  signup/ unsubscribe/  forms and handlers
+  monitoring/           RunReporter: run log + alert emails
+shared/                 used by everything
+  config/regions.ts     EVERY city lives here (labels, areas, tab colour)
+  config/schedule.ts    times, top N per city, skip window
+  brand/                theme (colours, fonts, copy), doodles, icon
+  storage/ports.ts      storage interfaces: CallRepository, Inbox, SendLog, ...
+  storage/sheets/       the Google Sheet implementation of those interfaces
+```
+
+**Add a city:** add an entry to `shared/config/regions.ts`, add its sites to the Sources tab, and add its area to Muse's rules in the Read me tab. The tab, city page, signup button, sitemap, email and Monday jobs pick it up automatically.
+
+**Move off the Sheet later:** write new classes for the interfaces in `shared/storage/ports.ts` (e.g. D1) and switch `container.ts` to them. No feature code changes.
+
+**Tests:** `pnpm test` runs 30 tests on an in-memory Sheet, including "every page uses the same layout and wallpaper" and "the website and email describe a call with the same words".
 
 ## Look and feel
 All styling lives in `shared/brand/`:

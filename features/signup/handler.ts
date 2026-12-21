@@ -1,3 +1,4 @@
+import { isRegion } from "../../shared/config/regions";
 import type { Subscriber, SubscriberRegion, SubscriberStore } from "../../shared/types/subscriber";
 
 /** Bump this whenever the consent sentence on the form changes. */
@@ -5,7 +6,6 @@ export const CONSENT_TEXT_VERSION = "2026-12-v1";
 export const CONSENT_TEXT =
   "Yes, email me a weekly list of open calls for artists in my city. I can unsubscribe any time with one click.";
 
-const REGIONS: SubscriberRegion[] = ["seattle", "vancouver"];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export interface SignupDeps {
@@ -28,7 +28,7 @@ export async function subscribe(
 ): Promise<SignupOutcome> {
   const email = input.email.trim().toLowerCase();
   if (!EMAIL.test(email) || email.length > 254) return { ok: false, error: "invalid-email" };
-  if (!REGIONS.includes(input.region as SubscriberRegion)) return { ok: false, error: "invalid-region" };
+  if (!isRegion(input.region)) return { ok: false, error: "invalid-region" };
   if (!input.consent) return { ok: false, error: "no-consent" };
   if (!(await deps.verifyHuman(input.turnstileToken, input.ip))) return { ok: false, error: "bot-check-failed" };
 

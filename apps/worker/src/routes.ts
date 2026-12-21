@@ -1,0 +1,120 @@
+/**
+ * The website's routes, as a table. To add a page, add a route; nothing else changes.
+ * Each handler gets the app (services), the request, the path params and a way to run work
+ * after the response is sent.
+ */
+import { FAVICON_SVG } from "../../../shared/brand/icon";
+import { isRegion } from "../../../shared/config/regions";
+import { schedule } from "../../../shared/config/schedule";
+import { todayIn } from "../../../shared/dates";
+import { landingPage, messagePage, regionPage, remotePage, robots, sitemap, unsubscribeConfirmPage } from "../../../features/archive/pages";
+import { handleSubscribe } from "../../../features/signup/handler";
+import { unsubscribe } from "../../../features/unsubscribe/handler";
+import emailBottom from "../assets/email-bottom.png";
+import emailTop from "../assets/email-top.png";
+import ogImage from "../assets/og.png";
+import type { App } from "./container";
+
+export interface Ctx {
+  app: App;
+  req: Request;
+  url: URL;
+  param: string;
+  later: (p: Promise<unknown>) => void;
+}
+
+interface Route {
+  method: "GET" | "POST" | "ANY";
+  /** Matches the path (after the base path); returns the param, or null if no match. */
+  match: (path: string) => string | null;
+  handle: (c: Ctx) => Promise<Response> | Response;
+}
+
+const exact = (p: string) => (path: string) => (path === p ? "" : null);
+const prefix = (p: string) => (path: string) => (path.startsWith(p) ? path.slice(p.length) : null);
+
+const html = (body: string, status = 200, cacheSeconds = 0) =>
+  new Response(body, {
+    status,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": cacheSeconds ? `public, max-age=${cacheSeconds}` : "no-store" },
+  });
+const asset = (body: ArrayBuffer | string, type: string) => new Response(body, { headers: { "content-type": type, "cache-control": "public, max-age=604800" } });
+
+/** Images bundled into the Worker (drawn by `pnpm render:email-art`). */
+const ASSETS: Record<string, ArrayBuffer> = { "email-top.png": emailTop, "email-bottom.png": emailBottom, "og.png": ogImage };
+
+const today = () => todayIn(schedule.timezone);
+const nowIso = () => new Date().toISOString();
+
+export const ROUTES: Route[] = [
+  { method: "GET", match: exact("/"), handle: ({ app, url }) => html(landingPage(app.site, url.searchParams.get("error") ?? undefined), 200, url.search ? 0 : 600) },
+  { method: "GET", match: exact("/remote"), handle: async ({ app }) => html(remotePage(app.site, await app.storage.calls.all(), today()), 200, 600) },
+  {
+    method: "GET",
+    match: (path) => (isRegion(path.slice(1)) ? path.slice(1) : null),
+    handle: async ({ app, param }) => (isRegion(param) ? html(regionPage(app.site, param, await app.storage.calls.all(), today()), 200, 600) : notFound(app)),
+  },
+  {
+    method: "GET",
+    match: exact("/thanks"),
+    handle: ({ app }) => html(messagePage(app.site, "You're in!", `<p class="lede">Your first email arrives next Monday morning. Meanwhile, <a href="${app.site.basePath}/">browse open calls</a>.</p>`)),
+  },
+  {
+    method: "POST",
+    match: exact("/api/subscribe"),
+    handle: async ({ app, req, later }) => {
+      const res = await handleSubscribe(req, {
+        store: app.storage.subscribers,
+        verifyHuman: app.verifyHuman,
+        now: nowIso,
+        newToken: () => crypto.randomUUID(),
+        basePath: app.site.basePath,
+      });
+      if (res.status < 400) later(app.storage.events.record("signup", nowIso()));
+      return res;
+    },
+  },
+  { method: "GET", match: exact("/unsubscribe"), handle: ({ app, url }) => html(unsubscribeConfirmPage(app.site, url.searchParams.get("token") ?? "")) },
+  {
+    method: "POST",
+    match: exact("/unsubscribe"),
+    handle: async ({ app, req, url, later }) => {
+      const form = await req.formData().catch(() => new FormData());
+      const token = url.searchParams.get("token") || String(form.get("token") ?? "");
+      const ok = await unsubscribe(token, app.storage.subscribers);
+      if (ok) later(app.storage.events.record("unsubscribe", nowIso()));
+      return html(messagePage(app.site, ok ? "You're unsubscribed" : "Link not recognized", ok ? "<p>Sorry to see you go. You can sign up again any time.</p>" : "<p>Try the link in your latest email.</p>"));
+    },
+  },
+  {
+    // Email click tracking. Only ids in the Calls list redirect, so it can't be used as an open redirect.
+    method: "GET",
+    match: prefix("/go/"),
+    handle: async ({ app, url, param, later }) => {
+      const target = (await app.storage.calls.all()).find((c) => c.id === param)?.url;
+      if (!target) return Response.redirect(`${app.site.siteUrl}/`, 302);
+      later(app.storage.events.record("click", nowIso(), { callId: param, issueId: url.searchParams.get("i") ?? "" }));
+      return Response.redirect(target, 302);
+    },
+  },
+  {
+    method: "GET",
+    match: prefix("/assets/"),
+    handle: ({ app, param }) => (ASSETS[param] ? asset(ASSETS[param]!, "image/png") : notFound(app)),
+  },
+  { method: "GET", match: exact("/favicon.svg"), handle: () => asset(FAVICON_SVG, "image/svg+xml") },
+  { method: "GET", match: exact("/sitemap.xml"), handle: ({ app }) => new Response(sitemap(app.site, today()), { headers: { "content-type": "application/xml" } }) },
+  { method: "GET", match: exact("/robots.txt"), handle: ({ app }) => new Response(robots(app.site), { headers: { "content-type": "text/plain" } }) },
+];
+
+export const notFound = (app: App) => html(messagePage(app.site, "Page not found", `<p><a href="${app.site.basePath}/">Go to Art Calls in your city!</a></p>`), 404);
+
+/** Find the route for a request. */
+export function route(method: string, path: string): { route: Route; param: string } | null {
+  for (const r of ROUTES) {
+    if (r.method !== "ANY" && r.method !== method) continue;
+    const param = r.match(path);
+    if (param !== null) return { route: r, param };
+  }
+  return null;
+}

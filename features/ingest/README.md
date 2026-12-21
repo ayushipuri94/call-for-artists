@@ -9,8 +9,7 @@ It also marks calls past their deadline as `expired`. Calls and Rejects are writ
 
 Files
 - `ingest.ts`: validate, clean, dedup (pure logic, works in Node or a Worker)
-- `run.ts`: the Monday job against the Sheet
-- `calls-sheet.ts`: Calls tab column layout
+- `weekly-ingest.ts`: `WeeklyIngest`, the Monday job (works with any storage that implements the interfaces)
 - `sheet-cli.ts`: run it from your laptop
 
 Run it

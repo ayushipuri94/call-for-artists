@@ -1,6 +1,7 @@
 import type { Opportunity } from "../../shared/types/opportunity";
 
-export type Region = "seattle" | "vancouver";
+export type { Region } from "../../shared/config/regions";
+import type { Region } from "../../shared/config/regions";
 
 export interface PickOptions {
   sendDate: string; // YYYY-MM-DD

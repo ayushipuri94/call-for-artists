@@ -1,6 +1,6 @@
-import type { RegionCode } from "./opportunity";
+import type { Region } from "../config/regions";
 
-export type SubscriberRegion = Exclude<RegionCode, "remote">;
+export type SubscriberRegion = Region;
 
 export interface Consent {
   at: string; // ISO timestamp

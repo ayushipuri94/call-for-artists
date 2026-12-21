@@ -6,7 +6,12 @@
  * Built with tables and inline styles so it holds up in Gmail, Apple Mail and Outlook.
  */
 import { accent, theme } from "../../shared/brand/theme";
+import { REGIONS, type Region } from "../../shared/config/regions";
+import { esc } from "../../shared/html";
 import type { Opportunity } from "../../shared/types/opportunity";
+import { callView } from "../curate/view";
+
+export { prettyDate } from "../../shared/dates";
 
 export interface EmailParts {
   subject: string;
@@ -16,8 +21,7 @@ export interface EmailParts {
 
 export interface TemplateInput {
   issueId: string; // "2026-12-28-seattle"
-  regionLabel: string; // "Seattle"
-  regionPath: string; // "seattle"
+  region: Region;
   picks: Opportunity[];
   siteUrl: string; // "https://ayushidrawsablank.com/calls-for-artists"
   unsubscribeUrl: string;
@@ -26,42 +30,23 @@ export interface TemplateInput {
   assetsUrl?: string;
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-/** "2027-01-15" -> "Fri, Jan 15" (computed in UTC so it never shifts a day). */
-export function prettyDate(iso: string): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
-}
-
 export const clickUrl = (siteUrl: string, callId: string, issueId: string) =>
   `${siteUrl}/go/${callId}?i=${encodeURIComponent(issueId)}`;
-
-function feeLabel(o: Opportunity): string {
-  if (o.isFree) return "Free to enter";
-  return o.entry_fee ? `Entry fee: ${o.entry_fee}` : "";
-}
 
 const { colors: c, fonts: f } = theme;
 
 /** A card with a 2px ink border and a coloured offset edge (the wrapper cell is the "shadow"). */
 function card(o: Opportunity, i: number, t: TemplateInput): string {
-  const where = [o.organization, o.city ?? (o.region === "remote" ? "Remote / online" : "")].filter(Boolean).join(" · ");
-  const fee = feeLabel(o);
-  const meta = [fee && o.isFree ? `<b style="color:${c.ink}">${esc(fee)}</b>` : esc(fee), o.compensation ? esc(o.compensation) : ""]
-    .filter(Boolean)
-    .join(" &nbsp;·&nbsp; ");
+  const v = callView(o);
+  const meta = [v.isFree ? `<b style="color:${c.ink}">${esc(v.fee)}</b>` : esc(v.fee), esc(v.compensation)].filter(Boolean).join(" &nbsp;·&nbsp; ");
   return `
 <tr><td style="padding:0 0 16px 0">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:${accent(i)};border-radius:16px;padding:0 4px 4px 0">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:2px solid ${c.ink};border-radius:14px"><tr><td style="padding:14px 16px">
-      <span style="display:inline-block;background:${c.sun};border-radius:999px;padding:2px 10px;font:bold 12px ${f.body};color:${c.ink}">Deadline ${esc(prettyDate(o.deadline))}</span>
-      <a href="${esc(clickUrl(t.siteUrl, o.id, t.issueId))}" style="display:block;margin:8px 0 2px;font:bold 18px/1.3 ${f.body};color:${c.ink};text-decoration:none">${esc(o.title)}</a>
-      <div style="font:13px ${f.body};color:${c.soft}">${esc(where)}</div>
-      <div style="font:15px/1.5 ${f.body};color:${c.ink};margin-top:8px">${esc(o.summary)}</div>
+      <span style="display:inline-block;background:${c.sun};border-radius:999px;padding:2px 10px;font:bold 12px ${f.body};color:${c.ink}">${esc(v.deadline)}</span>
+      <a href="${esc(clickUrl(t.siteUrl, v.id, t.issueId))}" style="display:block;margin:8px 0 2px;font:bold 18px/1.3 ${f.body};color:${c.ink};text-decoration:none">${esc(v.title)}</a>
+      <div style="font:13px ${f.body};color:${c.soft}">${esc(v.where)}</div>
+      <div style="font:15px/1.5 ${f.body};color:${c.ink};margin-top:8px">${esc(v.summary)}</div>
       ${meta ? `<div style="font:13px ${f.body};color:${c.soft};margin-top:8px">${meta}</div>` : ""}
     </td></tr></table>
   </td></tr></table>
@@ -70,8 +55,9 @@ function card(o: Opportunity, i: number, t: TemplateInput): string {
 
 export function renderIssueEmail(t: TemplateInput): EmailParts {
   const n = t.picks.length;
-  const subject = `${n} art calls in ${t.regionLabel} this week`;
-  const seeAll = `${t.siteUrl}/${t.regionPath}`;
+  const label = REGIONS[t.region].label;
+  const subject = `${n} art calls in ${label} this week`;
+  const seeAll = `${t.siteUrl}/${t.region}`;
   const assets = t.assetsUrl ?? `${t.siteUrl}/assets`;
   const preheader = t.picks.slice(0, 3).map((p) => p.title).join(" · ");
 
@@ -91,10 +77,10 @@ export function renderIssueEmail(t: TemplateInput): EmailParts {
         <div style="font:14px ${f.body};color:${c.soft}">${esc(theme.brandName)}</div>
         <div style="font:bold 44px/1.05 ${f.hand};color:${c.ink};margin:8px 0 6px">${esc(theme.productName)}</div>
         <div style="width:150px;height:5px;background:${c.coral};border-radius:5px;margin:0 0 16px"></div>
-        <div style="font:17px/1.5 ${f.body};color:${c.ink};margin:0 0 20px">This week's ${n} open calls for ${esc(t.regionLabel)} artists. Free-to-enter first, then soonest deadline.</div>
+        <div style="font:17px/1.5 ${f.body};color:${c.ink};margin:0 0 20px">This week's ${n} open calls for ${esc(label)} artists. Free-to-enter first, then soonest deadline.</div>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${t.picks.map((o, i) => card(o, i, t)).join("")}</table>
         <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:6px auto 22px"><tr><td style="background:${c.coral};border-radius:999px;padding:0 4px 4px 0">
-          <a href="${esc(seeAll)}" style="display:inline-block;background:${c.ink};color:#ffffff;text-decoration:none;font:bold 16px ${f.body};padding:13px 24px;border-radius:999px">See all open calls in ${esc(t.regionLabel)}</a>
+          <a href="${esc(seeAll)}" style="display:inline-block;background:${c.ink};color:#ffffff;text-decoration:none;font:bold 16px ${f.body};padding:13px 24px;border-radius:999px">See all open calls in ${esc(label)}</a>
         </td></tr></table>
       </td></tr></table>
     </td></tr>
@@ -109,14 +95,14 @@ export function renderIssueEmail(t: TemplateInput): EmailParts {
 
   const text = [
     `${theme.productName} by ${theme.brandName}`,
-    `This week's ${n} open calls for ${t.regionLabel} artists`,
+    `This week's ${n} open calls for ${label} artists`,
     "",
-    ...t.picks.flatMap((o) => [
-      `${o.title} (deadline ${prettyDate(o.deadline)})`,
-      [o.organization, o.city].filter(Boolean).join(", "),
-      o.summary,
-      [feeLabel(o), o.compensation ?? ""].filter(Boolean).join(" · "),
-      clickUrl(t.siteUrl, o.id, t.issueId),
+    ...t.picks.map(callView).flatMap((v) => [
+      `${v.title} (${v.deadline})`,
+      v.where,
+      v.summary,
+      [v.fee, v.compensation].filter(Boolean).join(" · "),
+      clickUrl(t.siteUrl, v.id, t.issueId),
       "",
     ]),
     `See all open calls: ${seeAll}`,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FakeSheets } from "../../shared/sheets/fake";
 import { unsubscribe } from "../unsubscribe/handler";
 import { handleSubscribe, subscribe, type SignupDeps } from "./handler";
-import { SUBSCRIBER_COLUMNS, SheetSubscriberStore } from "./store";
+import { SUBSCRIBER_COLUMNS, SheetSubscriberStore } from "../../shared/storage/sheets/subscribers";
 
 const setup = (human = true) => {
   const sheets = new FakeSheets({ Subscribers: [[...SUBSCRIBER_COLUMNS]] });

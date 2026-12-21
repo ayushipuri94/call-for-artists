@@ -1,10 +1,10 @@
-import type { SheetsClient } from "../../shared/sheets/client";
-import type { Subscriber, SubscriberRegion, SubscriberStore } from "../../shared/types/subscriber";
+import { REGION_KEYS } from "../../config/regions";
+import type { SheetsClient } from "../../sheets/client";
+import type { Subscriber, SubscriberRegion, SubscriberStore } from "../../types/subscriber";
+import { dataRange, TABS } from "./tabs";
 
 /** Subscribers tab columns, in order. */
-export const SUBSCRIBER_COLUMNS = [
-  "email", "region", "status", "consent_at", "consent_ip", "form_text_version", "unsubscribe_token", "created_at",
-] as const;
+export const SUBSCRIBER_COLUMNS = TABS.subscribers.columns;
 
 const toRow = (s: Subscriber): string[] => [
   s.email, s.region, s.status, s.consent.at, s.consent.ip, s.consent.formTextVersion, s.unsubscribeToken, s.createdAt,
@@ -12,7 +12,7 @@ const toRow = (s: Subscriber): string[] => [
 
 const fromRow = (r: string[]): Subscriber => ({
   email: r[0] ?? "",
-  region: (r[1] ?? "seattle") as SubscriberRegion,
+  region: (r[1] || REGION_KEYS[0]) as SubscriberRegion,
   status: (r[2] || "active") as Subscriber["status"],
   consent: { at: r[3] ?? "", ip: r[4] ?? "", formTextVersion: r[5] ?? "" },
   unsubscribeToken: r[6] ?? "",
@@ -24,7 +24,7 @@ export class SheetSubscriberStore implements SubscriberStore {
 
   /** Every subscriber with its sheet row number (row 2 = first subscriber). */
   private async rows(): Promise<{ row: number; sub: Subscriber }[]> {
-    const values = await this.sheets.getValues("Subscribers!A2:H");
+    const values = await this.sheets.getValues(dataRange(TABS.subscribers));
     return values
       .map((r, i) => ({ row: i + 2, sub: fromRow(r) }))
       .filter((x) => x.sub.email !== "");
@@ -46,7 +46,7 @@ export class SheetSubscriberStore implements SubscriberStore {
 
   async save(sub: Subscriber): Promise<void> {
     const existing = (await this.rows()).find((x) => x.sub.email.toLowerCase() === sub.email.toLowerCase());
-    if (existing) await this.sheets.updateValues(`Subscribers!A${existing.row}`, [toRow(sub)]);
-    else await this.sheets.appendValues("Subscribers!A1", [toRow(sub)]);
+    if (existing) await this.sheets.updateValues(`${TABS.subscribers.name}!A${existing.row}`, [toRow(sub)]);
+    else await this.sheets.appendValues(`${TABS.subscribers.name}!A1`, [toRow(sub)]);
   }
 }

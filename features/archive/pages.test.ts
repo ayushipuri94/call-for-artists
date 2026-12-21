@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { PLACES, placeInfo, REGION_KEYS } from "../../shared/config/regions";
+import type { Opportunity } from "../../shared/types/opportunity";
+import { renderIssueEmail } from "../newsletter/template";
+import { callCard, landingPage, messagePage, placePage, sitemap, unsubscribeConfirmPage } from "./pages";
+
+const cfg = { siteUrl: "https://x.test/calls", basePath: "/calls", turnstileSiteKey: "k" };
+const call = (over: Partial<Opportunity> = {}): Opportunity => ({
+  id: "abc", altKey: "k", title: "Spring <Show>", organization: "Gallery", url: "https://g.test/c", deadline: "2027-02-12",
+  region: "seattle", city: "Bellevue", summary: "A juried show.", entry_fee: "0", isFree: true, compensation: "$500 prize",
+  status: "open", firstSeen: "", lastSeen: "", sentIn: [], ...over,
+});
+
+const doodles = (html: string) => html.match(/<div class="doodles"[\s\S]*?<\/div>/)?.[0];
+const tabs = (html: string) => html.match(/<nav class="tabs"[\s\S]*?<\/nav>/)?.[0];
+
+describe("one template for every page", () => {
+  const pages: Record<string, string> = {
+    home: landingPage(cfg),
+    ...Object.fromEntries(PLACES.map((p) => [p, placePage(cfg, p, [call(), call({ id: "r", region: "remote", title: "Online Prize" })], "2027-01-01")])),
+    message: messagePage(cfg, "Thanks", "<p>hi</p>"),
+    unsubscribe: unsubscribeConfirmPage(cfg, "t"),
+  };
+
+  it("every page has the identical doodle wallpaper and a tab for every city plus Remote", () => {
+    const wallpapers = new Set(Object.values(pages).map(doodles));
+    expect(wallpapers.size).toBe(1);
+    for (const html of Object.values(pages)) {
+      for (const p of PLACES) expect(tabs(html)).toContain(`>${placeInfo(p).label}</a>`);
+    }
+  });
+
+  it("each call shows on exactly one page: city pages are local only, remote has its own", () => {
+    expect(pages.seattle).toContain("Spring &lt;Show&gt;");
+    expect(pages.seattle).not.toContain("Online Prize");
+    expect(pages.remote).toContain("Online Prize");
+    expect(pages.remote).not.toContain("Spring &lt;Show&gt;");
+  });
+
+  it("marks the current tab only", () => {
+    expect(tabs(pages.home!)).toMatch(/aria-current="page">Home/);
+    for (const p of PLACES) expect(tabs(pages[p]!)).toMatch(new RegExp(`aria-current="page">${placeInfo(p).label}`));
+  });
+
+  it("signup offers one button per city and the sitemap lists every city", () => {
+    for (const r of REGION_KEYS) expect(pages.home!).toContain(`value="${r}"`);
+    for (const p of PLACES) expect(sitemap(cfg, "2027-01-01")).toContain(`/calls/${p}<`);
+  });
+
+  it("website card and email describe a call with the same words, escaped", () => {
+    const web = callCard(call(), 0);
+    const email = renderIssueEmail({ issueId: "i", region: "seattle", picks: [call()], siteUrl: cfg.siteUrl, unsubscribeUrl: "u", mailingAddress: "PO" });
+    for (const text of ["Deadline Fri, Feb 12", "Free to enter", "Gallery · Bellevue", "Spring &lt;Show&gt;", "$500 prize"]) {
+      expect(web).toContain(text);
+      expect(email.html).toContain(text);
+    }
+    expect(web).not.toContain("<Show>");
+  });
+});

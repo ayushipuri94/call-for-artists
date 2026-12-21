@@ -1,0 +1,65 @@
+/** Reusable pieces of the website. Each is used on more than one page, or by the Worker. */
+import { UNDERLINE } from "../../../shared/brand/doodles";
+import { accent, theme } from "../../../shared/brand/theme";
+import { REGIONS, REGION_KEYS, type Region } from "../../../shared/config/regions";
+import { esc } from "../../../shared/html";
+import type { Opportunity } from "../../../shared/types/opportunity";
+import { callView } from "../../curate/view";
+import { CONSENT_TEXT } from "../../signup/handler";
+import type { SiteConfig } from "./layout";
+
+/** Handwritten page title with the coral underline. */
+export const pageTitle = (text: string) => `<h1>${esc(text)}</h1>${UNDERLINE}`;
+
+const IG_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>`;
+export const igLink = () =>
+  theme.instagram ? `<a class="ig" href="https://www.instagram.com/${esc(theme.instagram)}/" rel="noopener">${IG_ICON}@${esc(theme.instagram)}</a>` : "";
+
+export const SIGNUP_ERRORS: Record<string, string> = {
+  "invalid-email": "That email address doesn't look right.",
+  "invalid-region": "Please pick your city.",
+  "no-consent": "Please tick the box so we can email you.",
+  "bot-check-failed": "The \"are you human\" check didn't go through. Please try again.",
+};
+export const errorMessage = (code?: string) => (code && SIGNUP_ERRORS[code] ? `<p class="msg">${esc(SIGNUP_ERRORS[code]!)}</p>` : "");
+
+/** The bot-check script, left out on static hosting. */
+export const turnstileHead = (cfg: SiteConfig) =>
+  cfg.staticNotice ? "" : '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+
+/** City buttons (one per city in the regions config), styled like the tabs. */
+function cityPills(preset: Region): string {
+  return REGION_KEYS.map(
+    (r) =>
+      `<label class="pill"><input type="radio" name="region" value="${r}"${r === preset ? " checked" : ""} required><span style="--tint:${theme.colors[REGIONS[r].tint]}">${esc(REGIONS[r].label)}</span></label>`,
+  ).join("");
+}
+
+/** Signup form, used on the home page and at the bottom of each city page. */
+export function signupForm(cfg: SiteConfig, opts: { preset?: Region; trust?: boolean } = {}): string {
+  const preset = opts.preset ?? REGION_KEYS[0]!;
+  return `<form method="post" action="${cfg.basePath}/api/subscribe">
+<label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+<div class="label" id="city-label">Your city</div><div class="cities" role="radiogroup" aria-labelledby="city-label">${cityPills(preset)}</div>
+<div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">${esc(CONSENT_TEXT)}</label></div>
+${cfg.staticNotice ? "" : `<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>`}
+<button type="submit">Send me the weekly calls</button>
+${opts.trust === false ? "" : trustNote()}</form>${cfg.staticNotice ? staticNoticeScript(cfg.staticNotice) : ""}`;
+}
+
+export const trustNote = () => `<p class="trust">${esc(theme.trustNote)}</p>`;
+
+/** On static hosting, show a friendly note instead of submitting. */
+const staticNoticeScript = (text: string) =>
+  `<script>{const f=document.currentScript.previousElementSibling;f.addEventListener("submit",e=>{e.preventDefault();if(f.querySelector(".msg"))return;const p=document.createElement("p");p.className="msg";p.style.marginTop="14px";p.textContent=${JSON.stringify(text)};f.append(p)})}</script>`;
+
+/** One call, as a card. Text comes from the shared call view, so it matches the email exactly. */
+export function callCard(o: Opportunity, i: number): string {
+  const v = callView(o);
+  const meta = [v.isFree ? `<b>${esc(v.fee)}</b>` : esc(v.fee), esc(v.compensation)].filter(Boolean).join(" · ");
+  return `<article class="card" style="box-shadow:4px 4px 0 ${accent(i)}">
+<div><h3><a href="${esc(v.url)}" rel="nofollow noopener">${esc(v.title)}</a></h3><div class="where">${esc(v.where)}</div><p>${esc(v.summary)}</p></div>
+<div class="side"><span class="when">${esc(v.deadline)}</span>${meta ? `<div class="meta">${meta}</div>` : ""}</div></article>`;
+}
+
+export const cardList = (calls: Opportunity[], offset = 0) => `<div class="cards">${calls.map((o, i) => callCard(o, i + offset)).join("")}</div>`;

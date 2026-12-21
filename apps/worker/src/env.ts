@@ -1,0 +1,17 @@
+/** Settings and secrets the Worker reads (see wrangler.toml and docs/SETUP.md). */
+export interface Env {
+  SHEET_ID: string;
+  GOOGLE_SERVICE_ACCOUNT: string; // secret: the JSON key
+  SITE_URL: string; // https://ayushidrawsablank.com/calls-for-artists
+  BASE_PATH: string; // /calls-for-artists ("" if on its own domain)
+  TURNSTILE_SITE_KEY: string;
+  TURNSTILE_SECRET: string; // secret
+  ANALYTICS_TOKEN?: string;
+  AWS_ACCESS_KEY_ID: string; // secret
+  AWS_SECRET_ACCESS_KEY: string; // secret
+  AWS_REGION: string; // us-west-2
+  MAIL_FROM: string; // "Art Calls in your city! <calls@ayushidrawsablank.com>"
+  MAILING_ADDRESS: string; // required in every email by CAN-SPAM
+  OWNER_EMAIL: string; // where alerts go
+  SES_CONFIGURATION_SET?: string;
+}

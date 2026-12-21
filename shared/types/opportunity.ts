@@ -1,11 +1,15 @@
 import { z } from "zod";
+import { isRegion, type RegionCode as Code } from "../config/regions";
 
 /**
  * The hand-off contract: one row Muse (or any scraper) writes to the Inbox tab.
  * Everything downstream depends only on this shape, so the scraper is swappable.
  */
-export const RegionCode = z.enum(["seattle", "vancouver", "remote"]);
-export type RegionCode = z.infer<typeof RegionCode>;
+/** A city key from shared/config/regions.ts, or "remote". */
+export const RegionCode = z.custom<Code>((v) => typeof v === "string" && (v === "remote" || isRegion(v)), {
+  message: "must be a city from shared/config/regions.ts, or remote",
+});
+export type RegionCode = Code;
 
 export const OpportunityType = z.enum([
   "exhibition",

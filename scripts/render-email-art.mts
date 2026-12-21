@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { doodleSvg, WOBBLE_DEFS } from "../shared/brand/doodles.ts";
+import { doodleBackground, doodleSvg, sprinkle, UNDERLINE, WOBBLE_DEFS } from "../shared/brand/doodles.ts";
 import { theme } from "../shared/brand/theme.ts";
 
 const out = new URL("../apps/worker/assets/", import.meta.url).pathname;
@@ -29,4 +29,20 @@ for (const [name, s] of Object.entries(strips)) {
   writeFileSync(file, html);
   execFileSync(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", `--window-size=${W},${s.h}`, `--screenshot=${join(out, `${name}.png`)}`, `file://${file}`], { stdio: "ignore" });
   console.log(`wrote apps/worker/assets/${name}.png`);
+}
+
+// Share preview image (Instagram/iMessage/Slack link previews, search results): 1200x630.
+{
+  const C = theme.colors;
+  const html = `<!DOCTYPE html><html><head><link href="${theme.fonts.googleHref}" rel="stylesheet"><style>
+  body{margin:0;width:1200px;height:630px;background:${C.paper};position:relative;overflow:hidden;font-family:${theme.fonts.body}}
+  .doodles{position:absolute;inset:0}.doodles svg{position:absolute;width:var(--s);height:var(--s);transform:rotate(var(--r));overflow:visible}
+  .card{position:absolute;left:230px;top:150px;width:740px;padding:40px 48px;background:#fff;border:3px solid ${C.ink};border-radius:28px;box-shadow:9px 9px 0 ${C.ink}}
+  h1{font:700 82px/1 ${theme.fonts.hand};margin:0 0 6px;color:${C.ink}}.under{display:block;width:300px;height:22px;margin:0 0 18px}
+  p{font-size:28px;line-height:1.35;margin:0;color:${C.ink}}</style></head><body>
+  ${doodleBackground(sprinkle(10, 6, 11))}<div class="card"><h1>${theme.productName}</h1>${UNDERLINE}<p>Open calls for visual artists in your city, every week.</p></div></body></html>`;
+  const file = join(tmp, "og.html");
+  writeFileSync(file, html);
+  execFileSync(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=3000", "--window-size=1200,630", `--screenshot=${join(out, "og.png")}`, `file://${file}`], { stdio: "ignore" });
+  console.log("wrote apps/worker/assets/og.png");
 }
