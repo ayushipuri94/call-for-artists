@@ -1,0 +1,9 @@
+/** Everything about timing and issue size lives here, not in feature code. */
+export const schedule = {
+  timezone: "America/Los_Angeles",
+  ingest: { day: "monday", time: "06:00" },
+  send: { day: "monday", time: "09:00" },
+  topN: 5,
+  /** Skip calls whose deadline is fewer than this many days after the send. */
+  skipWindowDays: 3,
+} as const;

@@ -1,0 +1,14 @@
+# Starter list. Verify each before giving it to Muse.
+seattle:
+  - { name: 4Culture, url: https://www.4culture.org }
+  - { name: Seattle Office of Arts & Culture, url: https://www.seattle.gov/arts }
+  - { name: ArtsWA, url: https://www.arts.wa.gov }
+  - { name: Artist Trust, url: https://artisttrust.org }
+vancouver:
+  - { name: City of Vancouver public art, url: https://vancouver.ca }
+  - { name: BC Arts Council, url: https://www.bcartscouncil.ca }
+  - { name: Alliance for Arts and Culture, url: https://allianceforarts.com }
+  - { name: Akimbo, url: https://akimbo.ca }
+remote:
+  - { name: CaFÉ, url: https://www.callforentry.org }
+  - { name: Artwork Archive, url: https://www.artworkarchive.com }
