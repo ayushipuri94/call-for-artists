@@ -28,7 +28,7 @@ export function buildApp(env: Env): App {
   const site: SiteConfig = {
     siteUrl: env.SITE_URL.replace(/\/$/, ""),
     basePath: env.BASE_PATH.replace(/\/$/, ""),
-    turnstileSiteKey: env.TURNSTILE_SITE_KEY,
+    turnstileSiteKey: env.TURNSTILE_SECRET ? env.TURNSTILE_SITE_KEY : "",
     ...(env.ANALYTICS_TOKEN ? { analyticsToken: env.ANALYTICS_TOKEN } : {}),
   };
   const storage = sheetStorage(new GoogleSheetsClient(env.SHEET_ID, JSON.parse(env.GOOGLE_SERVICE_ACCOUNT)));
@@ -43,7 +43,7 @@ export function buildApp(env: Env): App {
     site,
     storage,
     mailer,
-    verifyHuman: turnstileVerifier(env.TURNSTILE_SECRET),
+    verifyHuman: env.TURNSTILE_SECRET ? turnstileVerifier(env.TURNSTILE_SECRET) : async () => true,
     ingest: new WeeklyIngest(storage, REGION_AREAS),
     send: new WeeklySend(storage, mailer, { siteUrl: site.siteUrl, mailingAddress: env.MAILING_ADDRESS, pauseMs: 100 }),
     reporter: new RunReporter(storage.runs, mailer, env.OWNER_EMAIL),

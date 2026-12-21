@@ -2,7 +2,7 @@
 # (Settings > Secrets and variables > Actions); until then it's skipped with a note.
 #   Stage 1, front door + signups:  CLOUDFLARE_API_TOKEN
 #   Stage 2, full Worker (weekly ingest + email): also GOOGLE_SERVICE_ACCOUNT, AWS_ACCESS_KEY_ID,
-#            AWS_SECRET_ACCESS_KEY, TURNSTILE_SECRET
+#            AWS_SECRET_ACCESS_KEY, and the variable MAILING_ADDRESS. TURNSTILE_SECRET is optional.
 name: Deploy
 on:
   push:
@@ -42,13 +42,21 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+          MAILING_ADDRESS: ${{ vars.MAILING_ADDRESS }}
         run: |
           missing=""
-          for s in CLOUDFLARE_API_TOKEN GOOGLE_SERVICE_ACCOUNT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY TURNSTILE_SECRET; do
+          for s in CLOUDFLARE_API_TOKEN GOOGLE_SERVICE_ACCOUNT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY MAILING_ADDRESS; do
             [ -z "${!s}" ] && missing="$missing $s"
           done
-          if [ -n "$missing" ]; then echo "::notice::Full Worker skipped. Missing secrets:$missing"; exit 0; fi
-          pnpm exec wrangler deploy -c apps/worker/wrangler.toml
+          if [ -n "$missing" ]; then echo "::notice::Full Worker skipped. Missing:$missing"; exit 0; fi
+          pnpm exec wrangler deploy -c apps/worker/wrangler.toml --var "MAILING_ADDRESS:$MAILING_ADDRESS"
           for s in GOOGLE_SERVICE_ACCOUNT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY TURNSTILE_SECRET; do
+            [ -z "${!s}" ] && continue
             printf '%s' "${!s}" | pnpm exec wrangler secret put "$s" -c apps/worker/wrangler.toml
           done
+          # Signups saved by the front door meanwhile go into the Sheet, where the full Worker reads them.
+          pnpm exec tsx scripts/kv-to-sheet.mts
+          # Hand the site to the full Worker: the front door forwards /calls-for-artists to it.
+          printf '\n[[services]]\nbinding = "FULL"\nservice = "art-calls"\n' >> apps/proxy/wrangler.toml
+          node scripts/ensure-kv.mjs
+          pnpm exec wrangler deploy -c apps/proxy/wrangler.toml

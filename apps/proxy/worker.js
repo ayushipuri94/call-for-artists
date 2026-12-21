@@ -1,6 +1,7 @@
 // Front door for ayushidrawsablank.com until the full Worker (apps/worker) is deployed.
 //  - serves the GitHub Pages build at /calls-for-artists, sends the bare domain there
-//  - saves email signups to Cloudflare KV (binding SUBSCRIBERS), one entry per email,
+//  - hands the site to the full Worker (FULL binding) once it's deployed
+//  - until then, saves email signups to Cloudflare KV (binding SUBSCRIBERS), one entry per email,
 //    with the same fields as the Sheet's Subscribers tab, so they can be copied over as is.
 const BASE = "/calls-for-artists";
 const ORIGIN = "https://ayushipuri94.github.io/call-for-artists";
@@ -12,6 +13,8 @@ const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Once the full Worker is live, CI adds a FULL service binding and it serves the whole site.
+    if (env.FULL && (url.pathname === BASE || url.pathname.startsWith(`${BASE}/`))) return env.FULL.fetch(request);
     if (url.pathname === `${BASE}/api/subscribe` && request.method === "POST") return subscribe(request, env, url);
     if (url.pathname === "/" || url.pathname === BASE) return Response.redirect(`${url.origin}${BASE}/`, 302);
     if (ROOT_FILES.includes(url.pathname)) return fetch(ORIGIN + url.pathname);

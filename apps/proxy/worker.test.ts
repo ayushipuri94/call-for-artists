@@ -42,3 +42,11 @@ describe("front door signups", () => {
     expect(SUBSCRIBERS.m.size).toBe(0);
   });
 });
+
+describe("front door hand-over", () => {
+  it("forwards the site to the full Worker once it's bound", async () => {
+    const FULL = { fetch: async (r: Request) => new Response(`full:${new URL(r.url).pathname}`) };
+    const res = await worker.fetch(new Request("https://ayushidrawsablank.com/calls-for-artists/seattle"), { FULL });
+    expect(await res.text()).toBe("full:/calls-for-artists/seattle");
+  });
+});

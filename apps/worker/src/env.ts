@@ -5,7 +5,7 @@ export interface Env {
   SITE_URL: string; // https://ayushidrawsablank.com/calls-for-artists
   BASE_PATH: string; // /calls-for-artists ("" if on its own domain)
   TURNSTILE_SITE_KEY: string;
-  TURNSTILE_SECRET: string; // secret
+  TURNSTILE_SECRET?: string; // secret; without it, only the hidden honeypot field guards the form
   ANALYTICS_TOKEN?: string;
   AWS_ACCESS_KEY_ID: string; // secret
   AWS_SECRET_ACCESS_KEY: string; // secret

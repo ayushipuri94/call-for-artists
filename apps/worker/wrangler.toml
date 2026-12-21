@@ -16,13 +16,14 @@ crons = ["0 13,14,16,17 * * MON"]
 
 [vars]
 SHEET_ID = "1l8eQrPz8uFbjohj4YFgYOtNmFtaiBwJCirjyiBfPDYc"
-SITE_URL = "https://art-calls.YOUR-SUBDOMAIN.workers.dev"
-BASE_PATH = ""
+SITE_URL = "https://ayushidrawsablank.com/calls-for-artists"
+BASE_PATH = "/calls-for-artists" # reached through the front door (apps/proxy), which forwards this path
 AWS_REGION = "us-west-2"
 MAIL_FROM = "Art Calls in your city! <calls@ayushidrawsablank.com>"
-MAILING_ADDRESS = "TODO: PO box or mailing address"
+# MAILING_ADDRESS (required in every email by law) comes from the GitHub variable of the same name.
 OWNER_EMAIL = "ayushipuri94@gmail.com"
-TURNSTILE_SITE_KEY = "TODO"
+TURNSTILE_SITE_KEY = "" # optional bot check; set with the TURNSTILE_SECRET secret
 
 # Secrets (set with `npx wrangler secret put NAME`, never commit):
 #   GOOGLE_SERVICE_ACCOUNT, TURNSTILE_SECRET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
+# In practice CI sets them from GitHub secrets (.github/workflows/deploy.yml).
