@@ -93,8 +93,12 @@ form{max-width:460px}
 .pill span:hover{transform:translateY(-2px)}
 .pill input:checked+span{background:${c.ink};color:#fff}
 .pill input:focus-visible+span{outline:3px solid ${c.sky};outline-offset:2px}
-.hero{text-align:center}.hero .under{margin:0 auto 14px}.hero .lede{max-width:52ch;margin-left:auto;margin-right:auto}
-.hero form{margin:0 auto;text-align:left}.hero button{width:100%}.hero .trust{text-align:center}
+.hero .lede{max-width:60ch}
+.join{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:0 36px;margin-top:6px}
+.about{border-left:2px dashed #d9d0c3;padding-left:36px;align-self:start;margin-top:14px}
+.about h3{font:700 28px/1.1 ${f.hand};margin:0 0 8px}
+.about p{font-size:15px;margin:0 0 14px}.about .small{font-size:14px;color:${c.soft}}
+@media (max-width:760px){.join{grid-template-columns:1fr}.about{border-left:0;border-top:2px dashed #d9d0c3;padding:18px 0 0;margin-top:24px}}
 .list .lede{max-width:68ch}
 .when{display:inline-block;font-size:12px;font-weight:700;background:${c.sun};border-radius:999px;padding:2px 10px}
 .card h3{margin:0 0 2px;font-size:18px;line-height:1.3}
@@ -121,7 +125,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 ${doodleBackground()}
 <main class="${p.width ?? "form"}" style="max-width:${WIDTH[p.width ?? "form"]}">${nav(cfg, p.path)}<div class="panel">
 ${p.body}
-<footer${p.path === "/" ? ' style="text-align:center"' : ""}>${p.path === "/" ? "" : `${igLink()}<br>`}Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
+<footer>${p.path === "/" ? "" : `${igLink()}<br>`}Always check details and deadlines on the organizer's page before applying.</footer>
 </div></main>
 ${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
 }
@@ -149,7 +153,7 @@ const ERRORS: Record<string, string> = {
 };
 
 /** Signup form. City is a row of pill buttons (styled like the tabs), not a native dropdown. */
-export function signupForm(cfg: SiteConfig, preset: Region = "seattle"): string {
+export function signupForm(cfg: SiteConfig, preset: Region = "seattle", withTrust = true): string {
   const pills = (Object.keys(REGION_META) as Region[])
     .map(
       (r, i) =>
@@ -162,7 +166,7 @@ export function signupForm(cfg: SiteConfig, preset: Region = "seattle"): string 
 <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">${esc(CONSENT_TEXT)}</label></div>
 ${cfg.staticNotice ? "" : `<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>`}
 <button type="submit">Send me the weekly calls</button>
-<p class="trust">${esc(theme.trustNote)}${theme.instagram ? `<br>Say hi: ${igLink()}` : ""}</p></form>${
+${withTrust ? `<p class="trust">${esc(theme.trustNote)}${theme.instagram ? `<br>Say hi: ${igLink()}` : ""}</p>` : ""}</form>${
     cfg.staticNotice
       ? `<script>{const f=document.currentScript.previousElementSibling;f.addEventListener("submit",e=>{e.preventDefault();if(f.querySelector(".msg"))return;const p=document.createElement("p");p.className="msg";p.style.marginTop="14px";p.textContent=${JSON.stringify(cfg.staticNotice)};f.append(p)})}</script>`
       : ""
@@ -184,7 +188,11 @@ export function landingPage(cfg: SiteConfig, _counts: Record<Region, number>, er
     body: `<div class="hero">${title(theme.productName)}
 <p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Stay up to date with what's happening in your local art community!</p>
 ${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
-${signupForm(cfg)}</div>`,
+<div class="join"><div>${signupForm(cfg, "seattle", false)}</div>
+<aside class="about"><h3>Where these calls come from</h3>
+<p>${esc(theme.sourcesNote)}</p>
+<p class="small">${esc(theme.trustNote)}</p>
+${theme.instagram ? `<p class="small">Say hi: ${igLink()}</p>` : ""}</aside></div></div>`,
   });
 }
 

@@ -24,7 +24,9 @@ export const theme = {
   brandName: "Ayushi Draws a Blank",
   /** Shown under the signup form and in every footer. TODO: confirm the handle. */
   instagram: "ayushidrawsablank",
-  /** The little trust note under the signup button. */
+  /** Where the calls come from, shown beside the signup form on the home page. */
+  sourcesNote: "Every list is gathered by hand: from chats with artists at openings and events, tips and recommendations from local artists, lots of networking, and a weekly sweep of galleries, arts councils and listing sites.",
+  /** The little trust note beside / under the signup form. */
   trustNote: "Made with love by Ayushi, a fellow artist. Your email stays with me: no spam, never shared, unsubscribe in one click.",
   productName: "Art Calls in your city!",
 } as const;
