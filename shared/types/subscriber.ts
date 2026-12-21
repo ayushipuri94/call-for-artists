@@ -1,5 +1,7 @@
 import type { RegionCode } from "./opportunity";
 
+export type SubscriberRegion = Exclude<RegionCode, "remote">;
+
 export interface Consent {
   at: string; // ISO timestamp
   ip: string;
@@ -7,13 +9,10 @@ export interface Consent {
 }
 
 export interface Subscriber {
-  id: string;
-  email: string;
-  region: Exclude<RegionCode, "remote">;
-  /** Empty for now. New filters (online/offline, distance, type, medium) land here. */
-  preferences: Record<string, unknown>;
-  consent: Consent;
+  email: string; // lowercased, the identity
+  region: SubscriberRegion;
   status: "active" | "unsubscribed" | "bounced";
+  consent: Consent;
   unsubscribeToken: string;
   createdAt: string;
 }
@@ -21,7 +20,8 @@ export interface Subscriber {
 /** Storage seam: Google Sheet for the MVP, D1 later. */
 export interface SubscriberStore {
   findByEmail(email: string): Promise<Subscriber | null>;
-  add(sub: Subscriber): Promise<void>;
-  listActive(region: Subscriber["region"]): Promise<Subscriber[]>;
-  unsubscribe(token: string): Promise<boolean>;
+  /** Insert, or replace the row with the same email. */
+  save(sub: Subscriber): Promise<void>;
+  listActive(region: SubscriberRegion): Promise<Subscriber[]>;
+  findByToken(token: string): Promise<Subscriber | null>;
 }

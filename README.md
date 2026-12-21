@@ -6,10 +6,21 @@ Launching for Seattle and Vancouver.
 **Design doc:** https://claude.ai/artifact/No2gNeZwgPmcTXXJMmHZSd
 
 ## How it works
-Muse finds calls on Sunday evening and writes them to a Google Sheet. On Monday a Cloudflare Worker validates and dedups them, picks the top 5 per region (free entry first, then soonest deadline) and emails subscribers at 9 am PT.
+Muse finds calls on Sunday evening and writes them to the Inbox tab of the Google Sheet. On Monday at 6 am PT a Cloudflare Worker moves them into the permanent Calls tab (deduped, expired ones marked). At 9 am it picks the top 10 per region from all open, unsent calls (free entry first, then soonest deadline) and emails subscribers. The same Worker serves the website: signup, region pages, unsubscribe, click tracking.
+
+**Going live:** see [docs/SETUP.md](docs/SETUP.md).
+
+| Command | What it does |
+| --- | --- |
+| `pnpm test` | All tests |
+| `pnpm typecheck` | Type-check, including the Worker |
+| `pnpm ingest:sheet --dry-run` | Preview Monday's ingest + this week's picks on the real Sheet |
+| `pnpm preview --from-json dump.json` | Render the email and region pages to `out/` |
+| `pnpm send:test you@x.com` | Email this week's issue to just you |
+| `pnpm deploy` | Deploy the Worker |
 
 ## Layout
-Organized by feature. Each folder in `features/` owns its logic, routes, jobs and tests. `apps/` are thin entry points; `shared/` holds types, config and the database client.
+Organized by feature. Each folder in `features/` owns its logic, routes, jobs and tests. `apps/worker` is the one entry point that wires them together; `shared/` holds types, config and the Sheets client.
 
 | Folder | What it does |
 | --- | --- |
@@ -19,7 +30,7 @@ Organized by feature. Each folder in `features/` owns its logic, routes, jobs an
 | features/ingest | Validate, dedup, store |
 | features/curate | Match + rank |
 | features/newsletter | Template, build, send |
-| features/archive | Region and issue pages, SEO |
+| features/archive | Website pages, sitemap, SEO |
 | features/analytics | Visits, signups, opens, clicks |
 | features/monitoring | Run log + alerts |
 

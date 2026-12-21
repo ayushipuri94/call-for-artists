@@ -9,6 +9,7 @@ import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
 import { parse as parseYaml } from "yaml";
 import { ingest } from "./ingest";
+import { REGION_AREAS } from "../../shared/config/regions";
 
 const file = process.argv[2];
 if (!file) {
@@ -28,11 +29,7 @@ const knownHosts = Object.values(sources)
   .flat()
   .map((s) => new URL(s.url).hostname);
 
-const regions = parseYaml(readFileSync(new URL("../../shared/config/regions.yaml", import.meta.url), "utf8")) as Record<
-  string,
-  { areas: string[] }
->;
-const regionAreas = Object.fromEntries(Object.entries(regions).map(([k, v]) => [k, v.areas]));
+const regionAreas = REGION_AREAS;
 
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
 const result = await ingest(rows, { today, knownHosts, existing: [], regionAreas, now: new Date().toISOString() });

@@ -1,0 +1,22 @@
+name = "art-calls"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 6 am and 9 am Pacific on Mondays. Each runs at both UTC hours (winter and summer);
+# the code checks Pacific time and only acts at the right one.
+[triggers]
+crons = ["0 13,14,16,17 * * MON"]
+
+[vars]
+SHEET_ID = "1l8eQrPz8uFbjohj4YFgYOtNmFtaiBwJCirjyiBfPDYc"
+SITE_URL = "https://art-calls.YOUR-SUBDOMAIN.workers.dev"
+BASE_PATH = ""
+AWS_REGION = "us-west-2"
+MAIL_FROM = "Art Calls in your city! <calls@ayushidrawsablank.com>"
+MAILING_ADDRESS = "TODO: PO box or mailing address"
+OWNER_EMAIL = "ayushipuri94@gmail.com"
+TURNSTILE_SITE_KEY = "TODO"
+
+# Secrets (set with `npx wrangler secret put NAME`, never commit):
+#   GOOGLE_SERVICE_ACCOUNT, TURNSTILE_SECRET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY

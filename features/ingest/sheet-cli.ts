@@ -5,13 +5,13 @@
  *   pnpm ingest:sheet --from-json dump.json   (dump = { "Inbox": [[...]], "Calls": [[...]], "Sources": [[...]] })
  */
 import { readFileSync } from "node:fs";
-import { parse as parseYaml } from "yaml";
 import { topNFor, schedule } from "../../shared/config/schedule";
 import { GoogleSheetsClient, type SheetsClient } from "../../shared/sheets/client";
 import { FakeSheets } from "../../shared/sheets/fake";
 import { pickIssue, type Region } from "../curate/pick";
 import { fromCallRow } from "./calls-sheet";
 import { runWeeklyIngest } from "./run";
+import { REGION_AREAS } from "../../shared/config/regions";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
@@ -30,16 +30,12 @@ if (args.includes("--from-json") && fromJson) {
   sheets = new GoogleSheetsClient(id, JSON.parse(readFileSync(keyPath, "utf8")));
 }
 
-const regions = parseYaml(readFileSync(new URL("../../shared/config/regions.yaml", import.meta.url), "utf8")) as Record<
-  string,
-  { areas: string[] }
->;
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: schedule.timezone }).format(new Date());
 
 const sum = await runWeeklyIngest(sheets, {
   today,
   now: new Date().toISOString(),
-  regionAreas: Object.fromEntries(Object.entries(regions).map(([k, v]) => [k, v.areas])),
+  regionAreas: REGION_AREAS,
   dryRun,
 });
 

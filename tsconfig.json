@@ -9,7 +9,21 @@
     "skipLibCheck": true,
     "noEmit": true,
     "baseUrl": ".",
-    "paths": { "@shared/*": ["shared/*"], "@features/*": ["features/*"] }
+    "paths": {
+      "@shared/*": [
+        "shared/*"
+      ],
+      "@features/*": [
+        "features/*"
+      ]
+    }
   },
-  "include": ["features", "shared", "apps"]
+  "include": [
+    "features",
+    "shared",
+    "apps"
+  ],
+  "exclude": [
+    "apps/worker"
+  ]
 }

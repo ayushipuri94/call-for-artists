@@ -4,21 +4,28 @@
   "type": "module",
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -p . && tsc -p apps/worker",
     "test": "vitest run",
     "ingest:local": "tsx features/ingest/cli.ts",
-    "ingest:sheet": "tsx features/ingest/sheet-cli.ts"
+    "ingest:sheet": "tsx features/ingest/sheet-cli.ts",
+    "dev": "wrangler dev -c apps/worker/wrangler.toml",
+    "deploy": "wrangler deploy -c apps/worker/wrangler.toml",
+    "preview": "tsx features/newsletter/preview.ts",
+    "send:test": "tsx features/newsletter/test-send-cli.ts"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0",
-    "tsx": "^4.19.0",
-    "@types/node": "^22.0.0"
+    "wrangler": "^3"
   },
   "dependencies": {
-    "zod": "^3.23.0",
+    "aws4fetch": "^1.0.20",
     "csv-parse": "^5.5.0",
     "csv-stringify": "^6.5.0",
-    "yaml": "^2.6.0"
+    "yaml": "^2.6.0",
+    "zod": "^3.23.0"
   }
 }
