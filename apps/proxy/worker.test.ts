@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+// @ts-expect-error plain JS module
+import worker from "./worker.js";
+
+const kv = () => {
+  const m = new Map<string, string>();
+  return { m, get: async (k: string, t?: string) => (m.has(k) ? (t === "json" ? JSON.parse(m.get(k)!) : m.get(k)) : null), put: async (k: string, v: string) => void m.set(k, v) };
+};
+const post = (fields: Record<string, string>) => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(fields)) f.set(k, v);
+  return new Request("https://ayushidrawsablank.com/calls-for-artists/api/subscribe", { method: "POST", body: f, headers: { "cf-connecting-ip": "1.2.3.4" } });
+};
+
+describe("front door signups", () => {
+  it("saves a signup and sends the person to the thanks page", async () => {
+    const SUBSCRIBERS = kv();
+    const res = await worker.fetch(post({ email: " Ayu@Example.com ", region: "seattle", consent: "yes" }), { SUBSCRIBERS });
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("https://ayushidrawsablank.com/calls-for-artists/thanks");
+    const saved = JSON.parse(SUBSCRIBERS.m.get("ayu@example.com")!);
+    expect(saved).toMatchObject({ email: "ayu@example.com", region: "seattle", status: "active", consent_ip: "1.2.3.4" });
+    expect(saved.unsubscribe_token).toHaveLength(32);
+  });
+
+  it("keeps the token and first signup date when someone signs up again", async () => {
+    const SUBSCRIBERS = kv();
+    await worker.fetch(post({ email: "a@b.co", region: "seattle", consent: "yes" }), { SUBSCRIBERS });
+    const first = JSON.parse(SUBSCRIBERS.m.get("a@b.co")!);
+    await worker.fetch(post({ email: "a@b.co", region: "vancouver", consent: "yes" }), { SUBSCRIBERS });
+    const again = JSON.parse(SUBSCRIBERS.m.get("a@b.co")!);
+    expect(again).toMatchObject({ region: "vancouver", unsubscribe_token: first.unsubscribe_token, created_at: first.created_at });
+  });
+
+  it("rejects bad input and ignores bots", async () => {
+    const SUBSCRIBERS = kv();
+    const bad = await worker.fetch(post({ email: "nope", region: "seattle", consent: "yes" }), { SUBSCRIBERS });
+    expect(bad.headers.get("location")).toContain("error=invalid-email");
+    expect((await worker.fetch(post({ email: "a@b.co", region: "paris", consent: "yes" }), { SUBSCRIBERS })).headers.get("location")).toContain("invalid-region");
+    expect((await worker.fetch(post({ email: "a@b.co", region: "seattle" }), { SUBSCRIBERS })).headers.get("location")).toContain("no-consent");
+    await worker.fetch(post({ email: "bot@b.co", region: "seattle", consent: "yes", website: "spam" }), { SUBSCRIBERS });
+    expect(SUBSCRIBERS.m.size).toBe(0);
+  });
+});

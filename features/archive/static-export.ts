@@ -6,7 +6,7 @@
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FAVICON_SVG } from "../../shared/brand/icon";
-import { PLACES, REGION_AREAS } from "../../shared/config/regions";
+import { PLACES, placeInfo, REGION_AREAS } from "../../shared/config/regions";
 import { schedule } from "../../shared/config/schedule";
 import { todayIn } from "../../shared/dates";
 import { argValue, storageFromArgs } from "../../shared/storage/load";
@@ -20,7 +20,8 @@ const cfg: SiteConfig = {
   siteUrl: argValue(argv, "site-url", "https://ayushipuri94.github.io/call-for-artists"),
   basePath: argValue(argv, "base", "/call-for-artists"),
   turnstileSiteKey: "",
-  staticNotice: "Thanks! Email signups open very soon. Bookmark this page for this week's calls in the meantime.",
+  // --signups: the front door (apps/proxy) saves signups, so the form really submits.
+  ...(argv.includes("--signups") ? {} : { staticNotice: "Thanks! Email signups open very soon. Bookmark this page for this week's calls in the meantime." }),
 };
 
 const today = todayIn(schedule.timezone);
@@ -36,6 +37,7 @@ const write = (path: string, body: string) => {
 };
 write("index.html", landingPage(cfg));
 for (const p of PLACES) write(`${p}/index.html`, placePage(cfg, p, calls, today));
+write("thanks/index.html", messagePage(cfg, "You're in!", `<p class="lede">Your first email arrives next Monday morning. In the meantime, here are this week's calls:</p><p>${PLACES.map((p) => `<a href="${cfg.basePath}/${p}">${placeInfo(p).label}</a>`).join(" · ")}</p>`));
 write("404.html", messagePage(cfg, "Page not found", `<p><a href="${cfg.basePath}/">Go to Art Calls in your city!</a></p>`));
 for (const p of PLACES) write(`${p}.md`, placeMarkdown(cfg, p, calls, today));
 write("llms.txt", llmsTxt(cfg, calls, today));

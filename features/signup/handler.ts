@@ -58,6 +58,8 @@ export async function handleSubscribe(req: Request, deps: SignupDeps): Promise<R
   const body: Record<string, unknown> = isJson
     ? ((await req.json().catch(() => ({}))) as Record<string, unknown>)
     : Object.fromEntries(await req.formData().catch(() => new FormData()));
+  // Honeypot: a hidden field people never see. Bots fill it; answer as if it worked and save nothing.
+  if (String(body.website ?? "")) return isJson ? Response.json({ ok: true, status: "subscribed" }) : new Response(null, { status: 303, headers: { location: `${deps.basePath}/thanks` } });
   const outcome = await subscribe(
     {
       email: String(body.email ?? ""),

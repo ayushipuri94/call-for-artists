@@ -23,9 +23,9 @@ export const SIGNUP_ERRORS: Record<string, string> = {
 };
 export const errorMessage = (code?: string) => (code && SIGNUP_ERRORS[code] ? `<p class="msg">${esc(SIGNUP_ERRORS[code]!)}</p>` : "");
 
-/** The bot-check script, left out on static hosting. */
+/** The bot-check script, only when a Turnstile key is configured. */
 export const turnstileHead = (cfg: SiteConfig) =>
-  cfg.staticNotice ? "" : '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+  !cfg.turnstileSiteKey || cfg.staticNotice ? "" : '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
 
 /** City buttons (one per city in the regions config), styled like the tabs. */
 function cityPills(preset: Region): string {
@@ -42,7 +42,8 @@ export function signupForm(cfg: SiteConfig, opts: { preset?: Region; trust?: boo
 <label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
 <div class="label" id="city-label">Your city</div><div class="cities" role="radiogroup" aria-labelledby="city-label">${cityPills(preset)}</div>
 <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">${esc(CONSENT_TEXT)}</label></div>
-${cfg.staticNotice ? "" : `<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>`}
+<div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+${!cfg.turnstileSiteKey || cfg.staticNotice ? "" : `<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>`}
 <button type="submit">Send me the weekly calls</button>
 ${opts.trust === false ? "" : trustNote()}</form>${cfg.staticNotice ? staticNoticeScript(cfg.staticNotice) : ""}`;
 }

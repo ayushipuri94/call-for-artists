@@ -1,14 +1,20 @@
-// Temporary front door for ayushidrawsablank.com until the full Worker (apps/worker) is deployed.
-// Serves the GitHub Pages build at /calls-for-artists and sends the bare domain there.
+// Front door for ayushidrawsablank.com until the full Worker (apps/worker) is deployed.
+//  - serves the GitHub Pages build at /calls-for-artists, sends the bare domain there
+//  - saves email signups to Cloudflare KV (binding SUBSCRIBERS), one entry per email,
+//    with the same fields as the Sheet's Subscribers tab, so they can be copied over as is.
 const BASE = "/calls-for-artists";
 const ORIGIN = "https://ayushipuri94.github.io/call-for-artists";
-const ROOT_FILES = ["/robots.txt", "/llms.txt"];
+const ROOT_FILES = ["/robots.txt", "/llms.txt"]; // crawlers and AI engines look for these at the root
+const CITIES = ["seattle", "vancouver"]; // keep in step with shared/config/regions.ts
+const FORM_TEXT_VERSION = "2026-12-v1"; // keep in step with features/signup/handler.ts
+const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === `${BASE}/api/subscribe` && request.method === "POST") return subscribe(request, env, url);
     if (url.pathname === "/" || url.pathname === BASE) return Response.redirect(`${url.origin}${BASE}/`, 302);
-    if (ROOT_FILES.includes(url.pathname)) return fetch(ORIGIN + url.pathname); // crawlers and AI engines look for these at the root
+    if (ROOT_FILES.includes(url.pathname)) return fetch(ORIGIN + url.pathname);
     if (!url.pathname.startsWith(`${BASE}/`)) return Response.redirect(`${url.origin}${BASE}/`, 302);
     const res = await fetch(ORIGIN + url.pathname.slice(BASE.length) + url.search, { cf: { cacheTtl: 300, cacheEverything: true } });
     const out = new Response(res.body, res);
@@ -16,3 +22,29 @@ export default {
     return out;
   },
 };
+
+export async function subscribe(request, env, url) {
+  const go = (path) => Response.redirect(`${url.origin}${BASE}${path}`, 303);
+  const form = await request.formData().catch(() => new FormData());
+  if (form.get("website")) return go("/thanks"); // honeypot: bots fill the hidden field
+  const email = String(form.get("email") || "").trim().toLowerCase();
+  const region = String(form.get("region") || "");
+  if (!EMAIL.test(email) || email.length > 254) return go("/?error=invalid-email");
+  if (!CITIES.includes(region)) return go("/?error=invalid-region");
+  if (!form.get("consent")) return go("/?error=no-consent");
+
+  const prev = await env.SUBSCRIBERS.get(email, "json");
+  const now = new Date().toISOString();
+  const sub = {
+    email,
+    region,
+    status: "active",
+    consent_at: now,
+    consent_ip: request.headers.get("cf-connecting-ip") || "",
+    form_text_version: FORM_TEXT_VERSION,
+    unsubscribe_token: prev?.unsubscribe_token || crypto.randomUUID().replace(/-/g, ""),
+    created_at: prev?.created_at || now,
+  };
+  await env.SUBSCRIBERS.put(email, JSON.stringify(sub), { metadata: { region, created_at: sub.created_at } });
+  return go("/thanks");
+}
