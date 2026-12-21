@@ -22,6 +22,10 @@ export const theme = {
     googleHref: "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap",
   },
   brandName: "Ayushi Draws a Blank",
+  /** Shown under the signup form and in every footer. TODO: confirm the handle. */
+  instagram: "ayushidrawsablank",
+  /** The little trust note under the signup button. */
+  trustNote: "Made with love by Ayushi, a fellow artist. Your email stays with me: no spam, never shared, unsubscribe in one click.",
   productName: "Art Calls in your city!",
 } as const;
 

@@ -28,10 +28,10 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const { colors: c, fonts: f } = theme;
 
 /**
- * Panel widths. The signup and message pages stay narrow so the doodles show all around;
- * city pages grow with the screen (cards flow into columns) but always leave a doodle margin.
+ * Every page uses the same panel width, so switching tabs only changes the height (no jumping).
+ * It leaves a band of doodles on both sides on laptops; phones get the full width.
  */
-const WIDTH = { narrow: "460px", form: "500px", list: "min(1080px, 82vw)" } as const;
+const PANEL_WIDTH = "min(860px, 86vw)";
 
 const CSS = `
 :root{color-scheme:light}
@@ -44,11 +44,20 @@ a{color:${c.ink}}
 @keyframes bob{50%{transform:rotate(var(--r)) translateY(-4px)}}
 main{position:relative;z-index:1;margin:64px auto;padding:0 18px}
 .panel{background:${c.panel};border:2px solid ${c.ink};border-radius:22px;padding:30px 28px 26px;box-shadow:6px 6px 0 ${c.ink}}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .brand{font-size:14px;color:${c.soft};margin:0;text-decoration:none;display:inline-block}
-nav{display:flex;flex-wrap:wrap;gap:8px}
-nav a{font-size:14px;font-weight:700;text-decoration:none;border:2px solid ${c.ink};border-radius:999px;padding:5px 14px;background:#fff;min-height:36px;display:inline-flex;align-items:center}
-nav a[aria-current=page]{background:${c.ink};color:#fff}
+/* File-folder tabs sitting on top of the panel; the current one joins the panel. */
+nav.tabs{display:flex;gap:6px;padding-left:22px;position:relative;z-index:2}
+nav.tabs a{font:700 15px ${f.body};text-decoration:none;border:2px solid ${c.ink};border-bottom:0;border-radius:14px 14px 0 0;padding:9px 18px 8px;margin-bottom:-2px;min-height:42px;display:inline-flex;align-items:center;transition:transform .15s}
+nav.tabs a:hover{transform:translateY(-3px)}
+nav.tabs a[aria-current=page]{background:#fff;padding-bottom:10px;transform:none}
+.trust{font-size:13px;color:${c.soft};margin:14px 0 0;line-height:1.5}
+.ig{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;font-size:14px}
+.ig svg{width:18px;height:18px}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px}
+.soon h2{margin-top:6px}.mini{border:2px solid ${c.ink};border-radius:12px;padding:10px 12px;margin:0 0 12px;background:#fff}
+.mini a{font-weight:700;text-decoration:none;font-size:15px;line-height:1.3;display:block}.mini a:hover{text-decoration:underline}
+.mini div{font-size:12px;color:${c.soft};margin-top:2px}
+@media (max-width:760px){.split{grid-template-columns:1fr;gap:6px}nav.tabs{padding-left:10px}nav.tabs a{padding:8px 13px 7px;font-size:14px}}
 .back{display:inline-block;font-size:15px;font-weight:700;text-decoration:none;margin:18px 0 0}
 .back:hover{text-decoration:underline}
 h1{font:700 52px/1 ${f.hand};margin:12px 0 4px}
@@ -81,13 +90,13 @@ button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 ${c.coral}}
 .card p{margin:8px 0 0;font-size:15px}
 .meta{font-size:13px;margin-top:8px;color:${c.soft}}.meta b{color:${c.ink}}
 footer{font-size:13px;color:${c.soft};margin:24px 0 0}
-@media (max-width:760px){main.list{max-width:none!important}.doodles .far{display:none}.doodles svg{width:calc(var(--s)*.7);height:calc(var(--s)*.7)}}
+@media (max-width:760px){main{max-width:none!important}.doodles .far{display:none}.doodles svg{width:calc(var(--s)*.7);height:calc(var(--s)*.7)}}
 @media (max-width:520px){main{margin:40px auto}.panel{padding:24px 18px;box-shadow:4px 4px 0 ${c.ink}}h1{font-size:44px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}`;
 
 export function layout(
   cfg: SiteConfig,
-  p: { title: string; description: string; path: string; body: string; width?: keyof typeof WIDTH; noindex?: boolean; head?: string },
+  p: { title: string; description: string; path: string; body: string; width?: "form" | "list" | "narrow"; noindex?: boolean; head?: string },
 ): string {
   const url = `${cfg.siteUrl}${p.path}`;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -97,21 +106,28 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="${f.googleHref}">
 <style>${CSS}</style>${p.head ?? ""}</head><body>
 ${doodleBackground()}
-<main class="${p.width ?? "form"}" style="max-width:${WIDTH[p.width ?? "form"]}"><div class="panel">
-<div class="top"><a class="brand" href="${cfg.basePath}/">${esc(theme.brandName)}</a>${nav(cfg, p.path)}</div>
+<main class="${p.width ?? "form"}" style="max-width:${PANEL_WIDTH}">${nav(cfg, p.path)}<div class="panel">
+<a class="brand" href="${cfg.basePath}/">${esc(theme.brandName)}</a>
 ${p.body}
-<footer>Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
+<footer>${p.path === "/" ? "" : `${igLink()}<br>`}Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
 </div></main>
 ${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
 }
 
-/** Home + one link per city, on every page, with the current page marked. */
+/** File-folder tabs: Home + one per city. Each tab has its own colour; the current one is white and joins the panel. */
 function nav(cfg: SiteConfig, path: string): string {
   const links: [string, string][] = [["/", "Home"], ...(Object.keys(REGION_META) as Region[]).map((r): [string, string] => [`/${r}`, REGION_META[r].label])];
-  return `<nav aria-label="Pages">${links
-    .map(([href, label]) => `<a href="${cfg.basePath}${href}"${href === path ? ' aria-current="page"' : ""}>${label}</a>`)
+  return `<nav class="tabs" aria-label="Pages">${links
+    .map(([href, label], i) => {
+      const here = href === path;
+      return `<a href="${cfg.basePath}${href}"${here ? ' aria-current="page"' : ` style="background:${[c.sun, c.mint, c.lilac][i % 3]}"`}>${label}</a>`;
+    })
     .join("")}</nav>`;
 }
+
+const IG_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>`;
+export const igLink = () =>
+  theme.instagram ? `<a class="ig" href="https://www.instagram.com/${esc(theme.instagram)}/" rel="noopener">${IG_ICON}@${esc(theme.instagram)}</a>` : "";
 
 const ERRORS: Record<string, string> = {
   "invalid-email": "That email address doesn't look right.",
@@ -128,7 +144,8 @@ ${(Object.keys(REGION_META) as Region[]).map((r) => `<option value="${r}"${r ===
 </select>
 <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">${esc(CONSENT_TEXT)}</label></div>
 ${cfg.staticNotice ? "" : `<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>`}
-<button type="submit">Send me the weekly calls</button></form>${
+<button type="submit">Send me the weekly calls</button>
+<p class="trust">${esc(theme.trustNote)}${theme.instagram ? `<br>Say hi: ${igLink()}` : ""}</p></form>${
     cfg.staticNotice
       ? `<script>{const f=document.currentScript.previousElementSibling;f.addEventListener("submit",e=>{e.preventDefault();if(f.querySelector(".msg"))return;const p=document.createElement("p");p.className="msg";p.style.marginTop="14px";p.textContent=${JSON.stringify(cfg.staticNotice)};f.append(p)})}</script>`
       : ""
@@ -140,21 +157,33 @@ const turnstile = (cfg: SiteConfig) => (cfg.staticNotice ? "" : TURNSTILE_TAG);
 
 const title = (text: string) => `<h1>${esc(text)}</h1>${UNDERLINE}`;
 
-export function landingPage(cfg: SiteConfig, counts: Record<Region, number>, error?: string): string {
+/** Home: signup on the left, the calls closing soonest on the right (stacks on phones). */
+export function landingPage(cfg: SiteConfig, counts: Record<Region, number>, error?: string, closingSoon: Opportunity[] = []): string {
+  const soon = closingSoon
+    .slice(0, 5)
+    .map(
+      (o) => `<div class="mini"><a href="${esc(o.url)}" rel="nofollow noopener">${esc(o.title)}</a><div>Deadline ${esc(prettyDate(o.deadline))} · ${esc(o.city ?? (o.region === "remote" ? "Remote" : REGION_META[o.region as Region]?.label ?? ""))}</div></div>`,
+    )
+    .join("");
   return layout(cfg, {
     title: "Art Calls in your city! Weekly open calls for artists in Seattle and Vancouver",
     description: "The best open calls for visual artists in Seattle and Vancouver: exhibitions, grants, residencies, public art, group events and art walks. Free weekly email.",
     path: "/",
     head: turnstile(cfg),
-    body: `${title(theme.productName)}
+    body: `<div class="split"><div>${title(theme.productName)}
 <p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Be a part of your local art community, with one short email every Monday.</p>
 ${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
-${signupForm(cfg)}
-<h2>Peek at this week's calls</h2>
-<div class="chips">${(Object.keys(REGION_META) as Region[])
-      .map((r, i) => `<a href="${cfg.basePath}/${r}" style="box-shadow:3px 3px 0 ${accent(i)}">${REGION_META[r].label} <span>${counts[r]} open</span></a>`)
-      .join("")}</div>`,
+${signupForm(cfg)}</div>
+<aside class="soon"><h2>Closing soon</h2>${soon || "<p>New calls land every Monday.</p>"}
+<div class="chips" style="margin-top:16px">${(Object.keys(REGION_META) as Region[])
+      .map((r, i) => `<a href="${cfg.basePath}/${r}" style="box-shadow:3px 3px 0 ${accent(i)}">All ${REGION_META[r].label} <span>${counts[r]}</span></a>`)
+      .join("")}</div></aside></div>`,
   });
+}
+
+/** The open calls with the nearest deadlines, across all regions, for the home page. */
+export function closingSoon(calls: Opportunity[], today: string): Opportunity[] {
+  return calls.filter((c) => c.status === "open" && c.deadline > today).sort((a, b) => a.deadline.localeCompare(b.deadline));
 }
 
 export function callCard(o: Opportunity, i: number): string {

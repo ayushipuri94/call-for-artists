@@ -53,20 +53,21 @@ export type Placement = [name: keyof typeof DOODLES & string, x: number, y: numb
 
 /** The page-edge scatter used behind every page. */
 export const SCATTER: Placement[] = [
-  ["brush", 6, 7, 104, -14], ["star", 20, 4, 70, 10, true], ["spiral", 80, 5, 78, 0], ["cloud", 90, 20, 100, 6, true],
-  ["palette", 8, 36, 116, 8, true], ["squiggle", 4, 58, 100, -6, true], ["heart", 13, 78, 76, 12], ["dots", 24, 92, 64, 0, true],
-  ["eye", 88, 42, 106, -8, true], ["pencil", 92, 64, 94, 20, true], ["flower", 82, 82, 108, -6], ["moon", 68, 93, 66, 18, true],
-  ["zigzag", 40, 96, 80, -4, true], ["frame", 66, 3, 78, -10, true], ["asterisk", 26, 14, 44, 0, true], ["loops", 80, 72, 88, 8, true],
-  ["sun", 95, 4, 72, 0], ["scribble", 3, 95, 88, 6, true], ["asterisk", 90, 93, 38, 20], ["dots", 76, 31, 56, 0, true],
-  // left side
-  ["sparkle", 16, 23, 54, 0], ["drop", 3, 23, 50, 0, true], ["leaf", 20, 49, 70, -20, true], ["tube", 9, 50, 64, -12, true],
-  ["smiley", 6, 69, 70, -8], ["envelope", 22, 66, 62, -10, true], ["triangle", 19, 86, 50, 14, true], ["bulb", 3, 82, 62, 8, true],
-  ["circle", 24, 33, 48, 0, true],
-  // right side
-  ["mug", 96, 31, 68, 6, true], ["smiley", 77, 18, 52, 10, true], ["rainbow", 80, 54, 80, 0], ["sparkle", 96, 50, 44, 20],
-  ["leaf", 97, 77, 60, 30, true], ["envelope", 75, 87, 56, 8, true], ["drop", 85, 96, 44, 0, true], ["circle", 77, 43, 44, 0, true],
-  // top and bottom edges
-  ["sparkle", 50, 2, 34, 0, true], ["squiggle", 56, 97, 68, 4, true], ["triangle", 30, 3, 38, -10, true], ["heart", 28, 97, 40, -6, true],
+  // left edge (kept outside the panel, which spans roughly 14%-86% on laptops)
+  ["brush", 6, 7, 104, -14], ["drop", 3, 22, 50, 0, true], ["sparkle", 12, 19, 50, 0], ["palette", 7, 36, 112, 8, true],
+  ["circle", 12, 48, 46, 0, true], ["tube", 4, 52, 62, -12, true], ["squiggle", 9, 61, 92, -6, true], ["smiley", 5, 71, 68, -8],
+  ["envelope", 12, 77, 58, -10, true], ["bulb", 3, 85, 60, 8, true], ["heart", 11, 89, 66, 12],
+  // right edge
+  ["spiral", 88, 6, 66, 0], ["sun", 96, 4, 70, 0], ["cloud", 91, 19, 96, 6, true], ["smiley", 87, 30, 48, 10, true],
+  ["mug", 97, 32, 64, 6, true], ["eye", 91, 43, 100, -8, true], ["sparkle", 97, 52, 42, 20], ["rainbow", 88, 56, 74, 0],
+  ["pencil", 94, 65, 90, 20, true], ["loops", 88, 74, 80, 8, true], ["leaf", 97, 79, 58, 30, true], ["flower", 90, 86, 100, -6],
+  ["drop", 97, 93, 42, 0, true],
+  // top edge (above the folder tabs)
+  ["star", 20, 4, 66, 10, true], ["triangle", 31, 3, 36, -10, true], ["asterisk", 41, 4, 38, 0, true], ["sparkle", 52, 2, 32, 0, true],
+  ["frame", 66, 3, 74, -10, true], ["dots", 77, 4, 50, 0, true],
+  // bottom edge
+  ["scribble", 3, 97, 86, 6, true], ["dots", 22, 95, 60, 0, true], ["heart", 31, 97, 38, -6, true], ["zigzag", 42, 96, 76, -4, true],
+  ["squiggle", 57, 97, 66, 4, true], ["moon", 69, 94, 62, 18, true], ["envelope", 79, 96, 52, 8, true], ["asterisk", 88, 96, 34, 20],
 ];
 
 /** One doodle as an <svg>. `style` positions it; `cls` adds classes. */

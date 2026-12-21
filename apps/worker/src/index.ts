@@ -9,7 +9,7 @@ import { schedule } from "../../../shared/config/schedule";
 import { GoogleSheetsClient } from "../../../shared/sheets/client";
 import { logEvent, resolveClick } from "../../../features/analytics/events";
 import {
-  landingPage, messagePage, regionPage, robots, sitemap, unsubscribeConfirmPage, type SiteConfig,
+  closingSoon, landingPage, messagePage, regionPage, robots, sitemap, unsubscribeConfirmPage, type SiteConfig,
 } from "../../../features/archive/pages";
 import type { Region } from "../../../features/curate/pick";
 import { fromCallRow } from "../../../features/ingest/calls-sheet";
@@ -98,7 +98,7 @@ export default {
       if (req.method === "GET" && (path === "/" || path === "")) {
         const calls = await loadCalls(env);
         const count = (r: Region) => calls.filter((c) => c.status === "open" && c.deadline >= today && (c.region === r || c.region === "remote")).length;
-        return html(landingPage(cfg, { seattle: count("seattle"), vancouver: count("vancouver") }, url.searchParams.get("error") ?? undefined), 200, url.search ? 0 : 600);
+        return html(landingPage(cfg, { seattle: count("seattle"), vancouver: count("vancouver") }, url.searchParams.get("error") ?? undefined, closingSoon(calls, today)), 200, url.search ? 0 : 600);
       }
       if (req.method === "GET" && (path === "/seattle" || path === "/vancouver")) {
         return html(regionPage(cfg, path.slice(1) as Region, await loadCalls(env), today), 200, 600);

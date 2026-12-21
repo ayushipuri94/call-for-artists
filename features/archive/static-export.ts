@@ -14,7 +14,7 @@ import { FakeSheets } from "../../shared/sheets/fake";
 import type { Region } from "../curate/pick";
 import { fromCallRow } from "../ingest/calls-sheet";
 import { runWeeklyIngest } from "../ingest/run";
-import { landingPage, messagePage, regionPage, sitemap, type SiteConfig } from "./pages";
+import { closingSoon, landingPage, messagePage, regionPage, sitemap, type SiteConfig } from "./pages";
 
 const arg = (name: string, fallback = "") => {
   const i = process.argv.indexOf(`--${name}`);
@@ -50,7 +50,7 @@ const write = (path: string, body: string) => {
   mkdirSync(join(out, path, ".."), { recursive: true });
   writeFileSync(join(out, path), body);
 };
-write("index.html", landingPage(cfg, { seattle: count("seattle"), vancouver: count("vancouver") }));
+write("index.html", landingPage(cfg, { seattle: count("seattle"), vancouver: count("vancouver") }, undefined, closingSoon(calls, today)));
 for (const r of ["seattle", "vancouver"] as Region[]) write(`${r}/index.html`, regionPage(cfg, r, calls, today));
 write("404.html", messagePage(cfg, "Page not found", `<p><a href="${cfg.basePath}/">Go to Art Calls in your city!</a></p>`));
 write("sitemap.xml", sitemap(cfg, today));
