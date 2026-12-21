@@ -190,9 +190,9 @@ export function landingPage(cfg: SiteConfig, _counts: Record<Region, number>, er
 ${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
 <div class="join"><div>${signupForm(cfg, "seattle", false)}</div>
 <aside class="about"><h3>Where these calls come from</h3>
-<p>${esc(theme.sourcesNote)}</p>
-<p class="small">${esc(theme.trustNote)}</p>
-${theme.instagram ? `<p class="small">Say hi: ${igLink()}</p>` : ""}</aside></div></div>`,
+<p>${esc(theme.sourcesNote)} The list gets refreshed every Sunday.</p>
+${theme.instagram ? `<p>Anything missing? Hit me up: ${igLink()}</p>` : ""}
+<p class="small">${esc(theme.trustNote)}</p></aside></div></div>`,
   });
 }
 
