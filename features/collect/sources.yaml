@@ -1,14 +1,43 @@
-# Starter list. Verify each before giving it to Muse.
+# Sites and accounts Muse checks every week. kind: website | instagram-account | instagram-hashtag
 seattle:
-  - { name: 4Culture, url: https://www.4culture.org }
-  - { name: Seattle Office of Arts & Culture, url: https://www.seattle.gov/arts }
-  - { name: ArtsWA, url: https://www.arts.wa.gov }
-  - { name: Artist Trust, url: https://artisttrust.org }
+  - { name: Seattle Office of Arts & Culture — current calls and funding, kind: website, url: "https://seattle.gov/arts/opportunities/current-calls-and-funding" }
+  - { name: Seattle Office of Arts & Culture — other opportunities, kind: website, url: "https://seattle.gov/arts/opportunities/other-opportunities" }
+  - { name: ArtBeat Seattle — opportunities, kind: website, url: "https://artbeat.seattle.gov/tag/opportunities/" }
+  - { name: Artist Trust — opportunities, kind: website, url: "https://artisttrust.org/opportunities/?tg%5B%5D=773" }
+  - { name: Creative West opportunities, kind: website, url: "https://opportunities.wearecreativewest.org/" }
+  - { name: CaFÉ (Call for Entry), kind: website, url: "https://www.callforentry.org/login/", notes: "Login page; listings may need a signed-in account" }
+  - { name: 4Culture — call for art (Abstractish), kind: website, url: "https://www.4culture.org/listings/call-for-art-abstractish/" }
+  - { name: Shunpike, kind: website, url: "https://shunpike.org/" }
+  - { name: 4Culture — Gallery 4Culture, kind: website, url: "https://www.4culture.org/grants/gallery-4culture/" }
+  - { name: Pratt Fine Arts Center — annual auction, kind: website, url: "https://www.pratt.org/annual-auction" }
+  - { name: SOIL Gallery — opportunities, kind: website, url: "https://soilart.org/opportunities" }
+  - { name: Graphite Arts Center — classes, kind: website, url: "https://graphiteartscenter.org/event-category/class/", notes: "Class listings, not calls" }
+  - { name: Gallery B612 — exhibition proposals, kind: website, url: "https://www.galleryb612.com/exhibition-proposals" }
+  - { name: Magnuson Park Gallery — prospective artists, kind: website, url: "https://www.magnusonparkgallery.org/gallery/prospective-artists/" }
+  - { name: Seattle Print Arts — openings and shows, kind: website, url: "https://www.seattleprintarts.org/openings-shows" }
+  - { name: Vibrant Palette — exhibitions, kind: website, url: "https://www.vibrantpalette.org/exhibitions" }
+  - { name: SLIP Gallery — exhibits and events, kind: website, url: "https://www.slipgallery.com/exhibitsandevents" }
+  - { name: Nepantla Cultural Arts, kind: website, url: "http://www.nepantlaculturalarts.com" }
+  - { name: Pancakes & Booze Art Show — Seattle, kind: website, url: "https://pancakesandbooze.com/seattle" }
+  - { name: West Seattle Garden Tour — call for artists, kind: website, url: "https://www.westseattlegardentour.org/call-for-artists" }
+  - { name: Seattle Artists — calls for artists forum, kind: website, url: "https://www.seattleartists.com/forum/category/calls-for-artists" }
+  - { name: Open Calls Seattle, kind: website, url: "https://opencallsseattle.com/" }
+  - { name: "@seaofficeofarts", kind: instagram-account, url: "https://www.instagram.com/seaofficeofarts/" }
+  - { name: "@artisttrust", kind: instagram-account, url: "https://www.instagram.com/artisttrust/" }
+  - { name: "@slip_belltown", kind: instagram-account, url: "https://www.instagram.com/slip_belltown/" }
+  - { name: "@greenwoodartcollective", kind: instagram-account, url: "https://www.instagram.com/greenwoodartcollective/" }
+  - { name: "@thefishbowlseattle", kind: instagram-account, url: "https://www.instagram.com/thefishbowlseattle/" }
+  - { name: "@moonrise.studios.seattle", kind: instagram-account, url: "https://www.instagram.com/moonrise.studios.seattle/" }
+  - { name: "#seattlecallforartists", kind: instagram-hashtag, url: "https://www.instagram.com/explore/tags/seattlecallforartists/" }
+  - { name: "#seattleartists", kind: instagram-hashtag, url: "https://www.instagram.com/explore/tags/seattleartists/" }
+  - { name: "#seattleartcall", kind: instagram-hashtag, url: "https://www.instagram.com/explore/tags/seattleartcall/" }
+  - { name: "#callforartseattle", kind: instagram-hashtag, url: "https://www.instagram.com/explore/tags/callforartseattle/" }
+  - { name: "#seattleartscene", kind: instagram-hashtag, url: "https://www.instagram.com/explore/tags/seattleartscene/" }
+  - { name: "#seattleartist", kind: instagram-hashtag, url: "https://www.instagram.com/explore/tags/seattleartist/" }
 vancouver:
-  - { name: City of Vancouver public art, url: https://vancouver.ca }
-  - { name: BC Arts Council, url: https://www.bcartscouncil.ca }
-  - { name: Alliance for Arts and Culture, url: https://allianceforarts.com }
-  - { name: Akimbo, url: https://akimbo.ca }
-remote:
-  - { name: CaFÉ, url: https://www.callforentry.org }
-  - { name: Artwork Archive, url: https://www.artworkarchive.com }
+  - { name: City of Vancouver — opportunities for artists, kind: website, url: "https://vancouver.ca/parks-recreation-culture/opportunities-for-artists.aspx" }
+  - { name: Alliance for Arts and Culture — artist calls, kind: website, url: "https://www.allianceforarts.com/artists-calls" }
+  - { name: Akimbo — calls, kind: website, url: "https://akimbo.ca/postings?types[0]=calls" }
+  - { name: Federation of Canadian Artists — submissions, kind: website, url: "http://artists.ca/submissions/index" }
+  - { name: Silk Purse Arts Centre — exhibit application, kind: website, url: "https://silkpurse.ca/exhibitapplication?EventViewMode=1&EventListViewMode=2&SelectedDate=11/20/2026&CalendarViewType=0", notes: "Link has a fixed date (Nov 20, 2026) in it" }
+  - { name: Richmond Arts Council — calls for artists, kind: website, url: "https://richmondartscouncil.ca/news/calls-for-artists-richmond-vancouver/" }
