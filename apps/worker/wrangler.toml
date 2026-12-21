@@ -12,7 +12,12 @@ fallthrough = false
 # 6 am and 9 am Pacific on Mondays. Each runs at both UTC hours (winter and summer);
 # the code checks Pacific time and only acts at the right one.
 [triggers]
-crons = ["0 13,14,16,17 * * MON"]
+crons = ["0 13,14,16,17 * * MON", "45 15 * * *"] # second one: daily totals for Cloudflare charts
+
+# Business events for Cloudflare's own dashboards (features/analytics/metrics-sink.ts).
+[[analytics_engine_datasets]]
+binding = "METRICS"
+dataset = "art_calls"
 
 [vars]
 SHEET_ID = "1l8eQrPz8uFbjohj4YFgYOtNmFtaiBwJCirjyiBfPDYc"

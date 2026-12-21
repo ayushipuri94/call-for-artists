@@ -8,6 +8,7 @@ import type { Storage, StatsReader } from "../../../shared/storage/ports";
 import { SheetStatsReader } from "../../../shared/storage/sheets/stats";
 import { schedule } from "../../../shared/config/schedule";
 import type { StatsDeps } from "../../../features/stats/handler";
+import { AnalyticsEngineSink, noMetrics, withMetrics, type MetricsSink } from "../../../features/analytics/metrics-sink";
 import { sheetStorage } from "../../../shared/storage/sheets";
 import type { SiteConfig } from "../../../features/archive/pages";
 import { WeeklyIngest } from "../../../features/ingest/weekly-ingest";
@@ -26,6 +27,7 @@ export interface App {
   send: WeeklySend;
   reporter: RunReporter;
   stats: StatsDeps;
+  metrics: MetricsSink;
 }
 
 export function buildApp(env: Env): App {
@@ -36,7 +38,8 @@ export function buildApp(env: Env): App {
     ...(env.ANALYTICS_TOKEN ? { analyticsToken: env.ANALYTICS_TOKEN } : {}),
   };
   const sheets = new GoogleSheetsClient(env.SHEET_ID, JSON.parse(env.GOOGLE_SERVICE_ACCOUNT));
-  const storage = sheetStorage(sheets);
+  const metrics: MetricsSink = env.METRICS ? new AnalyticsEngineSink(env.METRICS) : noMetrics;
+  const storage = withMetrics(sheetStorage(sheets), metrics);
   const statsReader: StatsReader = new SheetStatsReader(sheets);
   const mailer = new SesMailer({
     accessKeyId: env.AWS_ACCESS_KEY_ID,
@@ -53,6 +56,7 @@ export function buildApp(env: Env): App {
     ingest: new WeeklyIngest(storage, REGION_AREAS),
     send: new WeeklySend(storage, mailer, { siteUrl: site.siteUrl, mailingAddress: env.MAILING_ADDRESS, pauseMs: 100 }),
     reporter: new RunReporter(storage.runs, mailer, env.OWNER_EMAIL),
+    metrics,
     stats: {
       site,
       reader: statsReader,

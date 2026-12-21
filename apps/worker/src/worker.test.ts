@@ -64,7 +64,7 @@ describe("funnel events", () => {
     await run(app, "POST", "/api/subscribe", form({ email: "nope", region: "seattle", consent: "yes" }));
     expect(events).toEqual([]);
     await run(app, "POST", "/api/subscribe", form({ email: "a@b.co", region: "seattle", consent: "yes", source: "instagram.com", session: "abc123def456" }));
-    expect(events).toEqual([{ kind: "signup", d: { region: "seattle", source: "instagram.com", session: "abc123def456", page: "/" } }]);
+    expect(events).toEqual([{ kind: "signup", d: { region: "seattle", source: "instagram.com", session: "abc123def456", page: "/", country: "" } }]);
     expect(subs.get("a@b.co").source).toBe("instagram.com");
   });
 });

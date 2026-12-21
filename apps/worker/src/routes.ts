@@ -85,6 +85,7 @@ export const ROUTES: Route[] = [
             source: cleanSource(form?.get("source")),
             session: String(form?.get("session") ?? "").slice(0, 32),
             page: "/",
+            country: countryOf(req),
           }),
         );
       return res;
