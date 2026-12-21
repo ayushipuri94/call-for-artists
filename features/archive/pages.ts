@@ -25,8 +25,11 @@ export const REGION_META: Record<Region, { label: string; long: string }> = {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const { colors: c, fonts: f } = theme;
 
-/** Panel widths: narrow enough that the doodles stay visible around it. */
-const WIDTH = { narrow: 460, form: 500, list: 600 } as const;
+/**
+ * Panel widths. The signup and message pages stay narrow so the doodles show all around;
+ * city pages grow with the screen (cards flow into columns) but always leave a doodle margin.
+ */
+const WIDTH = { narrow: "460px", form: "500px", list: "min(1080px, 82vw)" } as const;
 
 const CSS = `
 :root{color-scheme:light}
@@ -56,7 +59,10 @@ button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 ${c.coral}}
 .chips{display:flex;flex-wrap:wrap;gap:12px}
 .chips a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;border:2px solid ${c.ink};border-radius:999px;padding:10px 18px;background:#fff;min-height:48px}
 .chips a span{font-weight:400;color:${c.soft}}
-.card{border:2px solid ${c.ink};border-radius:14px;padding:14px 16px;margin:0 0 16px;background:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px 18px;margin:0 0 8px;align-items:start}
+.card{border:2px solid ${c.ink};border-radius:14px;padding:14px 16px;margin:0;background:#fff}
+.list form{max-width:460px}
+.list .lede{max-width:68ch}
 .when{display:inline-block;font-size:12px;font-weight:700;background:${c.sun};border-radius:999px;padding:2px 10px}
 .card h3{margin:8px 0 2px;font-size:18px;line-height:1.3}
 .card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
@@ -64,7 +70,7 @@ button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 ${c.coral}}
 .card p{margin:8px 0 0;font-size:15px}
 .meta{font-size:13px;margin-top:8px;color:${c.soft}}.meta b{color:${c.ink}}
 footer{font-size:13px;color:${c.soft};margin:24px 0 0}
-@media (max-width:760px){.doodles .far{display:none}.doodles svg{width:calc(var(--s)*.7);height:calc(var(--s)*.7)}}
+@media (max-width:760px){main.list{max-width:none!important}.doodles .far{display:none}.doodles svg{width:calc(var(--s)*.7);height:calc(var(--s)*.7)}}
 @media (max-width:520px){main{margin:40px auto}.panel{padding:24px 18px;box-shadow:4px 4px 0 ${c.ink}}h1{font-size:44px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}`;
 
@@ -80,7 +86,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="${f.googleHref}">
 <style>${CSS}</style>${p.head ?? ""}</head><body>
 ${doodleBackground()}
-<main style="max-width:${WIDTH[p.width ?? "form"]}px"><div class="panel">
+<main class="${p.width ?? "form"}" style="max-width:${WIDTH[p.width ?? "form"]}"><div class="panel">
 <a class="brand" href="${cfg.basePath}/">${esc(theme.brandName)}</a>
 ${p.body}
 <footer>Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
@@ -152,8 +158,8 @@ export function regionPage(cfg: SiteConfig, region: Region, calls: Opportunity[]
     head: TURNSTILE,
     body: `${title(`Open calls in ${meta.label}`)}
 <p class="lede">${local.length} calls in ${esc(meta.long)}, and ${remote.length} you can apply to from anywhere. Updated every Monday.</p>
-${local.map(callCard).join("") || "<p>No open local calls right now. Check back Monday.</p>"}
-${remote.length ? `<h2>Remote and online</h2>${remote.map((o, i) => callCard(o, i + local.length)).join("")}` : ""}
+${local.length ? `<div class="cards">${local.map(callCard).join("")}</div>` : "<p>No open local calls right now. Check back Monday.</p>"}
+${remote.length ? `<h2>Remote and online</h2><div class="cards">${remote.map((o, i) => callCard(o, i + local.length)).join("")}</div>` : ""}
 <h2>Get these every Monday</h2>${signupForm(cfg, region)}`,
   });
 }
