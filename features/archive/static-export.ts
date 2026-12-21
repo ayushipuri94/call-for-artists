@@ -11,6 +11,7 @@ import { schedule } from "../../shared/config/schedule";
 import { todayIn } from "../../shared/dates";
 import { argValue, storageFromArgs } from "../../shared/storage/load";
 import { WeeklyIngest } from "../ingest/weekly-ingest";
+import { llmsTxt, placeMarkdown } from "./geo";
 import { landingPage, messagePage, placePage, robots, sitemap, type SiteConfig } from "./pages";
 
 const argv = process.argv;
@@ -36,6 +37,8 @@ const write = (path: string, body: string) => {
 write("index.html", landingPage(cfg));
 for (const p of PLACES) write(`${p}/index.html`, placePage(cfg, p, calls, today));
 write("404.html", messagePage(cfg, "Page not found", `<p><a href="${cfg.basePath}/">Go to Art Calls in your city!</a></p>`));
+for (const p of PLACES) write(`${p}.md`, placeMarkdown(cfg, p, calls, today));
+write("llms.txt", llmsTxt(cfg, calls, today));
 write("sitemap.xml", sitemap(cfg, today));
 write("robots.txt", robots(cfg));
 write("favicon.svg", FAVICON_SVG);

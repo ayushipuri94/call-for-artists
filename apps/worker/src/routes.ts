@@ -4,10 +4,11 @@
  * after the response is sent.
  */
 import { FAVICON_SVG } from "../../../shared/brand/icon";
-import { isRegion } from "../../../shared/config/regions";
+import { PLACES, isRegion } from "../../../shared/config/regions";
 import { schedule } from "../../../shared/config/schedule";
 import { todayIn } from "../../../shared/dates";
 import { landingPage, messagePage, regionPage, remotePage, robots, sitemap, unsubscribeConfirmPage } from "../../../features/archive/pages";
+import { llmsTxt, placeMarkdown } from "../../../features/archive/geo";
 import { handleSubscribe } from "../../../features/signup/handler";
 import { unsubscribe } from "../../../features/unsubscribe/handler";
 import emailBottom from "../assets/email-bottom.png";
@@ -29,6 +30,9 @@ interface Route {
   match: (path: string) => string | null;
   handle: (c: Ctx) => Promise<Response> | Response;
 }
+
+const text = (body: string, type = "text/plain") =>
+  new Response(body, { headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=3600" } });
 
 const exact = (p: string) => (path: string) => (path === p ? "" : null);
 const prefix = (p: string) => (path: string) => (path.startsWith(p) ? path.slice(p.length) : null);
@@ -104,6 +108,13 @@ export const ROUTES: Route[] = [
   },
   { method: "GET", match: exact("/favicon.svg"), handle: () => asset(FAVICON_SVG, "image/svg+xml") },
   { method: "GET", match: exact("/sitemap.xml"), handle: ({ app }) => new Response(sitemap(app.site, today()), { headers: { "content-type": "application/xml" } }) },
+  // GEO: plain-text copies for AI answer engines (see features/archive/geo.ts).
+  { method: "GET", match: exact("/llms.txt"), handle: async ({ app }) => text(llmsTxt(app.site, await app.storage.calls.all(), today())) },
+  {
+    method: "GET",
+    match: (path) => (path.endsWith(".md") && (PLACES as readonly string[]).includes(path.slice(1, -3)) ? path.slice(1, -3) : null),
+    handle: async ({ app, param }) => text(placeMarkdown(app.site, param as (typeof PLACES)[number], await app.storage.calls.all(), today()), "text/markdown"),
+  },
   { method: "GET", match: exact("/robots.txt"), handle: ({ app }) => new Response(robots(app.site), { headers: { "content-type": "text/plain" } }) },
 ];
 

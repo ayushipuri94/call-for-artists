@@ -8,6 +8,7 @@ import { PLACES, placeInfo } from "../../../shared/config/regions";
 import { esc } from "../../../shared/html";
 import { igLink } from "./components";
 import { CSS } from "./styles";
+import { jsonLd } from "../geo";
 
 export interface SiteConfig {
   siteUrl: string; // "https://ayushidrawsablank.com/calls-for-artists"
@@ -29,6 +30,8 @@ export interface PageSpec {
   width?: keyof typeof WIDTH;
   noindex?: boolean;
   head?: string;
+  /** schema.org data for AI engines and search (see geo.ts). */
+  data?: object;
 }
 
 export function layout(cfg: SiteConfig, p: PageSpec): string {
@@ -39,7 +42,7 @@ export function layout(cfg: SiteConfig, p: PageSpec): string {
 ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">
 <meta property="og:image" content="${esc(cfg.siteUrl)}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="${cfg.basePath}/favicon.svg">${p.path === "/" ? structuredData(cfg) : ""}
+<link rel="alternate" type="text/markdown" href="${cfg.basePath}${p.path === "/" ? "/llms.txt" : `${p.path}.md`}"><link rel="icon" type="image/svg+xml" href="${cfg.basePath}/favicon.svg">${p.data ? jsonLd(p.data) : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="${theme.fonts.googleHref}">
 <style>${CSS}</style>${p.head ?? ""}</head><body>
 ${doodleBackground()}
@@ -59,17 +62,4 @@ function tabs(cfg: SiteConfig, path: string): string {
   return `<nav class="tabs" aria-label="Pages">${links
     .map((l) => `<a href="${cfg.basePath}${l.href}"${l.href === path ? ' aria-current="page"' : ` style="background:${l.tint}"`}>${esc(l.label)}</a>`)
     .join("")}</nav>`;
-}
-
-/** Tells search engines what the site is (shown in results as the site name). */
-function structuredData(cfg: SiteConfig): string {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: theme.productName,
-    url: `${cfg.siteUrl}/`,
-    description: "Open calls for visual artists in your city, updated every week.",
-    publisher: { "@type": "Person", name: "Ayushi", ...(theme.instagram ? { sameAs: [`https://www.instagram.com/${theme.instagram}/`] } : {}) },
-  };
-  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 }

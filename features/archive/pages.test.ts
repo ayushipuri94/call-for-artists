@@ -67,3 +67,28 @@ describe("one template for every page", () => {
     expect(web).not.toContain("<Show>");
   });
 });
+
+describe("GEO", async () => {
+  const { placePageData, placeMarkdown, llmsTxt } = await import("./geo");
+  const geoCfg = { siteUrl: "https://x.test/calls", basePath: "/calls", turnstileSiteKey: "" };
+  const call = {
+    id: "a1", altKey: "k", title: "Mural <Wall>", organization: "4Culture", url: "https://4culture.org/call", deadline: "2027-01-15",
+    region: "seattle", city: "Bellevue", summary: "Paint a wall.", mediums: "painting; mural", isFree: true, status: "open",
+    firstSeen: "2026-12-01", lastSeen: "2026-12-21", sentIn: [],
+  } as any;
+
+  it("describes every open call as structured data", () => {
+    const d: any = placePageData(geoCfg, "seattle", [call], "2026-12-21");
+    const item = d["@graph"][0].mainEntity.itemListElement[0].item;
+    expect(item).toMatchObject({ name: "Mural <Wall>", expires: "2027-01-15", genre: "Painting, mural", isAccessibleForFree: true });
+    expect(d["@graph"][0].dateModified).toBe("2026-12-21");
+  });
+
+  it("writes a markdown list and an llms.txt index", () => {
+    const md = placeMarkdown(geoCfg, "seattle", [call], "2026-12-21");
+    expect(md).toContain("## Mural <Wall>");
+    expect(md).toContain("- Accepts: Painting, mural");
+    expect(md).toContain("Last updated 2026-12-21");
+    expect(llmsTxt(geoCfg, [call], "2026-12-21")).toContain("(https://x.test/calls/seattle.md): 1 open now");
+  });
+});
