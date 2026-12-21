@@ -1,0 +1,54 @@
+# Deploys on every push to main. Each stage turns itself on once its secrets exist
+# (Settings > Secrets and variables > Actions); until then it's skipped with a note.
+#   Stage 1, front door + signups:  CLOUDFLARE_API_TOKEN
+#   Stage 2, full Worker (weekly ingest + email): also GOOGLE_SERVICE_ACCOUNT, AWS_ACCESS_KEY_ID,
+#            AWS_SECRET_ACCESS_KEY, TURNSTILE_SECRET
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: deploy
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: 08bb8e5d7e5d87fa09902e63f8dc03f3
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Stage 1 - front door and signups
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Skipped: add the CLOUDFLARE_API_TOKEN secret to deploy the front door."; exit 0
+          fi
+          node scripts/ensure-kv.mjs
+          pnpm exec wrangler deploy -c apps/proxy/wrangler.toml
+
+      - name: Stage 2 - full Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+        run: |
+          missing=""
+          for s in CLOUDFLARE_API_TOKEN GOOGLE_SERVICE_ACCOUNT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY TURNSTILE_SECRET; do
+            [ -z "${!s}" ] && missing="$missing $s"
+          done
+          if [ -n "$missing" ]; then echo "::notice::Full Worker skipped. Missing secrets:$missing"; exit 0; fi
+          pnpm exec wrangler deploy -c apps/worker/wrangler.toml
+          for s in GOOGLE_SERVICE_ACCOUNT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY TURNSTILE_SECRET; do
+            printf '%s' "${!s}" | pnpm exec wrangler secret put "$s" -c apps/worker/wrangler.toml
+          done

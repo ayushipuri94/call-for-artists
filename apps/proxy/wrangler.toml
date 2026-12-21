@@ -1,4 +1,12 @@
-name = "hello-world-dry-tooth-b7bb" # name it got on Cloudflare
+# Front door for ayushidrawsablank.com (deployed by .github/workflows/deploy.yml).
+# Name is the one Cloudflare gave it when it was first created in the dashboard.
+name = "hello-world-dry-tooth-b7bb"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 routes = [{ pattern = "ayushidrawsablank.com", custom_domain = true }]
+
+# Signups, until the full Worker (apps/worker) takes over. The id is filled in at deploy time
+# by scripts/ensure-kv.mjs, which creates the namespace the first time.
+[[kv_namespaces]]
+binding = "SUBSCRIBERS"
+id = "__SUBSCRIBERS_KV_ID__"
