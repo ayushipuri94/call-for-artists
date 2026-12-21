@@ -1,9 +1,19 @@
 # Open calls for artists in Vancouver
 
-> As of Mon, Dec 21, there are 7 open calls in Vancouver, Burnaby, Richmond, Surrey and Metro Vancouver; 2 are free to enter. Next deadline: Fri, Jan 8. Soonest deadline first. Hand-picked by Ayushi, an artist in Seattle (Ayushi Draws a Blank), updated every week. Last updated 2026-12-21.
+> As of Mon, Dec 21, there are 14 open calls in Vancouver, Burnaby, Richmond, Surrey and Metro Vancouver; 4 are free to enter. Next deadline: Thu, Dec 31. Soonest deadline first. Hand-picked by Ayushi, an artist in Seattle (Ayushi Draws a Blank), updated every week. Last updated 2026-12-21.
 
 Web page: https://ayushidrawsablank.com/calls-for-artists/vancouver
 Free weekly email: https://ayushidrawsablank.com/calls-for-artists/
+
+## Perform at NVRC's 2027 Live & Local Summer Concerts
+
+Musicians and bands for free outdoor summer concerts in parks and plazas.
+
+- Organization: North Vancouver Recreation & Culture (North Vancouver)
+- Deadline: Thu, Dec 31, 2026 (2026-12-31)
+- Accepts: Music
+- Entry: Free to enter
+- Details and how to apply: https://nvrc.ca/notices-events-blog/whats-new/call-artists-north-vancouvers-2027-live-local-summer-concert-series
 
 ## 2027 Non-Verbal Co-Learning Engagement
 
@@ -59,6 +69,48 @@ Residency with space, staff and marketing support to create new work with commun
 - Pay or prize: Artist fees and materials by residency length and funds
 - Details and how to apply: https://nvrc.ca/arts-culture/artist-residency-program
 
+## Arts Alive Sculpture Exhibition 2027-28
+
+Juried outdoor sculpture exhibition at public sites for about a year, May 2027-April 2028.
+
+- Organization: Oak Bay Parks, Recreation and Culture (Oak Bay)
+- Deadline: Mon, Jan 25, 2027 (2027-01-25)
+- Accepts: Sculpture
+- Pay or prize: $1,560 honorarium + $292/day install and removal
+- Details and how to apply: https://oakbay.ca/arts-alive
+
+## 2027 Louise Bentall Biennial Award
+
+Award supporting research, development or production of new choreographic work.
+
+- Organization: DanceHouse / Hawthorne Foundation (Vancouver)
+- Deadline: Sun, Jan 31, 2027 (2027-01-31)
+- Accepts: Dance, choreography
+- Entry: Free to enter
+- Pay or prize: $12,500 winner; $7,500 runner-up
+- Details and how to apply: https://dancehouse.ca/community/louise-bentall-award
+
+## Unsilenced Stories 2027 — Off the Charts
+
+National juried exhibition in Kelowna on experiences beyond healthcare records, June-October 2027.
+
+- Organization: Canadian Association for Health Humanities (Kelowna)
+- Deadline: Sun, Jan 31, 2027 (2027-01-31)
+- Accepts: All mediums
+- Pay or prize: Artist fees, amount by available funding
+- Details and how to apply: https://cahh.ca/unsilenced-stories-2027
+
+## Short Circuit Film Festival
+
+Short films for the May 2027 festival at the Vic Theatre, plus possible touring screenings. Late deadline.
+
+- Organization: CineVic Society of Independent Filmmakers (Victoria)
+- Deadline: Mon, Feb 1, 2027 (2027-02-01)
+- Accepts: Film
+- Entry: Entry fee: 35 CAD
+- Pay or prize: $100 screening fee
+- Details and how to apply: https://filmfreeway.com/ShortCircuit
+
 ## 2027 Shape and Form — Sculpture Intake
 
 Juried in-gallery exhibition exploring shape and form, with online representation.
@@ -79,3 +131,23 @@ Three socially engaged artist projects with community partners in 2027-2028.
 - Accepts: Socially engaged art
 - Pay or prize: $12,000 budget per opportunity
 - Details and how to apply: https://richmond.ca/culture/howartworks/publicart/artist-calls.htm
+
+## 2027 Artist & Partner in Residence
+
+May-October 2027 residency delivering at least twelve community engagement sessions.
+
+- Organization: City of Abbotsford (Abbotsford)
+- Deadline: Sun, Feb 21, 2027 (2027-02-21)
+- Accepts: All mediums
+- Pay or prize: $8,500 CAD
+- Details and how to apply: https://abbotsford.ca/artist-in-residence
+
+## 2027 Culture City Program Series
+
+Expressions of interest for free, family-friendly multicultural community programming during 2027.
+
+- Organization: City of Abbotsford (Abbotsford)
+- Deadline: Fri, Feb 26, 2027 (2027-02-26)
+- Accepts: All
+- Pay or prize: Artist fee at 2027 CARFAC rates
+- Details and how to apply: http://abbotsford.ca/culture-city

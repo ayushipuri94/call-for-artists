@@ -1,6 +1,6 @@
 # Open calls for artists in Seattle
 
-> As of Mon, Dec 21, there are 23 open calls in Seattle, Bellevue, Tacoma and the greater Seattle area; 5 are free to enter. Next deadline: Thu, Dec 31. Soonest deadline first. Hand-picked by Ayushi, an artist in Seattle (Ayushi Draws a Blank), updated every week. Last updated 2026-12-21.
+> As of Mon, Dec 21, there are 24 open calls in Seattle, Bellevue, Tacoma and the greater Seattle area; 6 are free to enter. Next deadline: Thu, Dec 31. Soonest deadline first. Hand-picked by Ayushi, an artist in Seattle (Ayushi Draws a Blank), updated every week. Last updated 2026-12-21.
 
 Web page: https://ayushidrawsablank.com/calls-for-artists/seattle
 Free weekly email: https://ayushidrawsablank.com/calls-for-artists/
@@ -116,6 +116,16 @@ Juried indoor art and fine-craft fair Apr 17-18, 2027 at Hangar 30, Magnuson Par
 - Accepts: Fine art, fine craft
 - Entry: Entry fee: 35 USD
 - Details and how to apply: https://zapplication.org/event-info.php?ID=15144
+
+## SEAF 2027 Call for Performance Art
+
+Live performance proposals exploring eroticism/intimacy for May 7-9, 2027 festival at Seattle Center.
+
+- Organization: Seattle Erotic Art Festival (Pan Eros Foundation) (Seattle)
+- Deadline: Fri, Jan 15, 2027 (2027-01-15)
+- Accepts: Performance, dance, theater, burlesque, circus
+- Entry: Free to enter
+- Details and how to apply: https://instagram.com/p/Dg0iX3qivag
 
 ## SEAF 2027 Call for Visual Art
 

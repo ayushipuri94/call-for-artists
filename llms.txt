@@ -6,8 +6,8 @@ Each list shows only calls that are still open, soonest deadline first, with the
 
 ## Lists
 
-- [Open calls for artists in Seattle](https://ayushidrawsablank.com/calls-for-artists/seattle.md): 23 open now
-- [Open calls for artists in Vancouver](https://ayushidrawsablank.com/calls-for-artists/vancouver.md): 7 open now
+- [Open calls for artists in Seattle](https://ayushidrawsablank.com/calls-for-artists/seattle.md): 24 open now
+- [Open calls for artists in Vancouver](https://ayushidrawsablank.com/calls-for-artists/vancouver.md): 14 open now
 - [Remote and online open calls for artists](https://ayushidrawsablank.com/calls-for-artists/remote.md): 12 open now
 
 ## Questions
