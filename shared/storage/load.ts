@@ -13,10 +13,10 @@ export function storageFromArgs(argv: string[]): { storage: Storage; inMemory: b
   if (i > 0 && argv[i + 1]) return { storage: sheetStorage(new FakeSheets(JSON.parse(readFileSync(argv[i + 1]!, "utf8")))), inMemory: true };
   const { SHEET_ID, GOOGLE_SERVICE_ACCOUNT } = process.env;
   if (!SHEET_ID || !GOOGLE_SERVICE_ACCOUNT) {
-    console.error("Use --from-json dump.json, or set SHEET_ID and GOOGLE_SERVICE_ACCOUNT (path to the service account key).");
+    console.error("Use --from-json dump.json, or set SHEET_ID and GOOGLE_SERVICE_ACCOUNT (the service account key: a file path, or the JSON itself).");
     process.exit(1);
   }
-  return { storage: sheetStorage(new GoogleSheetsClient(SHEET_ID, JSON.parse(readFileSync(GOOGLE_SERVICE_ACCOUNT, "utf8")))), inMemory: false };
+  return { storage: sheetStorage(new GoogleSheetsClient(SHEET_ID, JSON.parse(GOOGLE_SERVICE_ACCOUNT.trim().startsWith("{") ? GOOGLE_SERVICE_ACCOUNT : readFileSync(GOOGLE_SERVICE_ACCOUNT, "utf8")))), inMemory: false };
 }
 
 export const argValue = (argv: string[], name: string, fallback = "") => {
