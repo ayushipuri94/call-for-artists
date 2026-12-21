@@ -12,6 +12,7 @@ import { llmsTxt, placeMarkdown } from "../../../features/archive/geo";
 import { cleanSource, parseTracked } from "../../../features/analytics/events";
 import { handleSubscribe } from "../../../features/signup/handler";
 import { unsubscribe } from "../../../features/unsubscribe/handler";
+import { statsResponse } from "../../../features/stats/handler";
 import emailBottom from "../assets/email-bottom.png";
 import emailTop from "../assets/email-top.png";
 import ogImage from "../assets/og.png";
@@ -97,6 +98,15 @@ export const ROUTES: Route[] = [
       const ev = parseTracked(await req.json().catch(() => null));
       if (ev) later(app.storage.events.record(ev.kind, nowIso(), { page: ev.page, source: ev.source, session: ev.session, country: countryOf(req) }));
       return new Response(null, { status: 204 });
+    },
+  },
+  {
+    // Private stats. Answers 404 to anyone but the owner signed in through Cloudflare Access.
+    method: "GET",
+    match: exact("/stats"),
+    handle: async ({ app, req }) => {
+      const page = await statsResponse(req, app.stats);
+      return page ? html(page) : notFound(app);
     },
   },
   { method: "GET", match: exact("/unsubscribe"), handle: ({ app, url }) => html(unsubscribeConfirmPage(app.site, url.searchParams.get("token") ?? "")) },

@@ -23,7 +23,12 @@ MAIL_FROM = "Art Calls in your city! <calls@ayushidrawsablank.com>"
 # MAILING_ADDRESS (required in every email by law) comes from the GitHub variable of the same name.
 OWNER_EMAIL = "ayushipuri94@gmail.com"
 TURNSTILE_SITE_KEY = "" # optional bot check; set with the TURNSTILE_SECRET secret
+# Private stats page (/stats): locked until Cloudflare Access is set up and these two are filled in.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+CF_ACCOUNT_ID = "08bb8e5d7e5d87fa09902e63f8dc03f3"
+CF_WEB_ANALYTICS_SITE = "b82125fcdade41529fbe0b306c380cf1"
 
 # Secrets (set with `npx wrangler secret put NAME`, never commit):
-#   GOOGLE_SERVICE_ACCOUNT, TURNSTILE_SECRET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
+#   GOOGLE_SERVICE_ACCOUNT, TURNSTILE_SECRET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, CF_ANALYTICS_TOKEN
 # In practice CI sets them from GitHub secrets (.github/workflows/deploy.yml).

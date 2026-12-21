@@ -53,6 +53,9 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
           MAILING_ADDRESS: ${{ vars.MAILING_ADDRESS }}
         run: |
           missing=""
@@ -60,8 +63,11 @@ jobs:
             [ -z "${!s}" ] && missing="$missing $s"
           done
           if [ -n "$missing" ]; then echo "::notice::Full Worker skipped. Missing:$missing"; exit 0; fi
-          pnpm exec wrangler deploy -c apps/worker/wrangler.toml --var "MAILING_ADDRESS:$MAILING_ADDRESS"
-          for s in GOOGLE_SERVICE_ACCOUNT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY TURNSTILE_SECRET; do
+          vars=(--var "MAILING_ADDRESS:$MAILING_ADDRESS")
+          [ -n "$ACCESS_TEAM_DOMAIN" ] && vars+=(--var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN")
+          [ -n "$ACCESS_AUD" ] && vars+=(--var "ACCESS_AUD:$ACCESS_AUD")
+          pnpm exec wrangler deploy -c apps/worker/wrangler.toml "${vars[@]}"
+          for s in GOOGLE_SERVICE_ACCOUNT AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY TURNSTILE_SECRET CF_ANALYTICS_TOKEN; do
             [ -z "${!s}" ] && continue
             printf '%s' "${!s}" | pnpm exec wrangler secret put "$s" -c apps/worker/wrangler.toml
           done

@@ -14,4 +14,10 @@ export interface Env {
   MAILING_ADDRESS: string; // required in every email by CAN-SPAM
   OWNER_EMAIL: string; // where alerts go
   SES_CONFIGURATION_SET?: string;
+  /** Private stats page (/stats). Locked until Cloudflare Access is set up for it. */
+  ACCESS_TEAM_DOMAIN?: string; // "ayushidrawsablank.cloudflareaccess.com"
+  ACCESS_AUD?: string; // the Access application's audience tag
+  CF_ACCOUNT_ID?: string;
+  CF_WEB_ANALYTICS_SITE?: string; // Web Analytics site tag
+  CF_ANALYTICS_TOKEN?: string; // secret: Cloudflare API token with "Account Analytics: Read"
 }
