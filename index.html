@@ -63,8 +63,12 @@ form{max-width:460px}
 .pill span:hover{transform:translateY(-2px)}
 .pill input:checked+span{background:#22201d;color:#fff}
 .pill input:focus-visible+span{outline:3px solid #8fd0ee;outline-offset:2px}
-.hero{text-align:center}.hero .under{margin:0 auto 14px}.hero .lede{max-width:52ch;margin-left:auto;margin-right:auto}
-.hero form{margin:0 auto;text-align:left}.hero button{width:100%}.hero .trust{text-align:center}
+.hero .lede{max-width:60ch}
+.join{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:0 36px;margin-top:6px}
+.about{border-left:2px dashed #d9d0c3;padding-left:36px;align-self:start;margin-top:14px}
+.about h3{font:700 28px/1.1 Caveat, 'Comic Sans MS', cursive;margin:0 0 8px}
+.about p{font-size:15px;margin:0 0 14px}.about .small{font-size:14px;color:#6f6a63}
+@media (max-width:760px){.join{grid-template-columns:1fr}.about{border-left:0;border-top:2px dashed #d9d0c3;padding:18px 0 0;margin-top:24px}}
 .list .lede{max-width:68ch}
 .when{display:inline-block;font-size:12px;font-weight:700;background:#ffd25e;border-radius:999px;padding:2px 10px}
 .card h3{margin:0 0 2px;font-size:18px;line-height:1.3}
@@ -81,13 +85,17 @@ footer{font-size:13px;color:#6f6a63;margin:24px 0 0}
 <div class="hero"><h1>Art Calls in your city!</h1><svg class="under" viewBox="0 0 230 16" aria-hidden="true"><path d="M3 10 C40 2 70 14 110 8 S180 4 227 9" fill="none" stroke="#ff8a73" stroke-width="5" stroke-linecap="round"/></svg>
 <p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Stay up to date with what's happening in your local art community!</p>
 
-<form method="post" action="/call-for-artists/api/subscribe">
+<div class="join"><div><form method="post" action="/call-for-artists/api/subscribe">
 <label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
 <div class="label" id="city-label">Your city</div><div class="cities" role="radiogroup" aria-labelledby="city-label"><label class="pill"><input type="radio" name="region" value="seattle" checked required><span style="--tint:#9fe0c4">Seattle</span></label><label class="pill"><input type="radio" name="region" value="vancouver" required><span style="--tint:#cfb7e8">Vancouver</span></label></div>
 <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">Yes, email me a weekly list of open calls for artists in my city. I can unsubscribe any time with one click.</label></div>
 
 <button type="submit">Send me the weekly calls</button>
-<p class="trust">Made with love by Ayushi, a fellow artist. Your email stays with me: no spam, never shared, unsubscribe in one click.<br>Say hi: <a class="ig" href="https://www.instagram.com/ayushidrawsablank/" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@ayushidrawsablank</a></p></form><script>{const f=document.currentScript.previousElementSibling;f.addEventListener("submit",e=>{e.preventDefault();if(f.querySelector(".msg"))return;const p=document.createElement("p");p.className="msg";p.style.marginTop="14px";p.textContent="Thanks! Email signups open very soon. Bookmark this page for this week's calls in the meantime.";f.append(p)})}</script></div>
-<footer style="text-align:center">Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
+</form><script>{const f=document.currentScript.previousElementSibling;f.addEventListener("submit",e=>{e.preventDefault();if(f.querySelector(".msg"))return;const p=document.createElement("p");p.className="msg";p.style.marginTop="14px";p.textContent="Thanks! Email signups open very soon. Bookmark this page for this week's calls in the meantime.";f.append(p)})}</script></div>
+<aside class="about"><h3>Where these calls come from</h3>
+<p>Every list is gathered by hand: from chats with artists at openings and events, tips and recommendations from local artists, lots of networking, and a weekly sweep of galleries, arts councils and listing sites.</p>
+<p class="small">Made with love by Ayushi, a fellow artist. Your email stays with me: no spam, never shared, unsubscribe in one click.</p>
+<p class="small">Say hi: <a class="ig" href="https://www.instagram.com/ayushidrawsablank/" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@ayushidrawsablank</a></p></aside></div></div>
+<footer>Always check details and deadlines on the organizer's page before applying.</footer>
 </div></main>
 </body></html>
