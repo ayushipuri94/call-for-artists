@@ -143,11 +143,11 @@ const title = (text: string) => `<h1>${esc(text)}</h1>${UNDERLINE}`;
 export function landingPage(cfg: SiteConfig, counts: Record<Region, number>, error?: string): string {
   return layout(cfg, {
     title: "Art Calls in your city! Weekly open calls for artists in Seattle and Vancouver",
-    description: "A free weekly email of open calls for artists: exhibitions, grants, residencies, public art and juried shows in Seattle and Vancouver.",
+    description: "The best open calls for visual artists in Seattle and Vancouver: exhibitions, grants, residencies, public art, group events and art walks. Free weekly email.",
     path: "/",
     head: turnstile(cfg),
     body: `${title(theme.productName)}
-<p class="lede">Every Monday, the best open calls for visual artists near you. Exhibitions, grants, residencies, public art. Free-to-enter first, one short email.</p>
+<p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Be a part of your local art community, with one short email every Monday.</p>
 ${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
 ${signupForm(cfg)}
 <h2>Peek at this week's calls</h2>
