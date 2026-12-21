@@ -7,12 +7,22 @@ import { callCard, landingPage, messagePage, placePage, sitemap, unsubscribeConf
 const cfg = { siteUrl: "https://x.test/calls", basePath: "/calls", turnstileSiteKey: "k" };
 const call = (over: Partial<Opportunity> = {}): Opportunity => ({
   id: "abc", altKey: "k", title: "Spring <Show>", organization: "Gallery", url: "https://g.test/c", deadline: "2027-02-12",
-  region: "seattle", city: "Bellevue", summary: "A juried show.", entry_fee: "0", isFree: true, compensation: "$500 prize",
+  region: "seattle", city: "Bellevue", summary: "A juried show.", mediums: "painting; drawing", entry_fee: "0", isFree: true, compensation: "$500 prize",
   status: "open", firstSeen: "", lastSeen: "", sentIn: [], ...over,
 });
 
 const doodles = (html: string) => html.match(/<div class="doodles"[\s\S]*?<\/div>/)?.[0];
 const tabs = (html: string) => html.match(/<nav class="tabs"[\s\S]*?<\/nav>/)?.[0];
+
+describe("accepts label", () => {
+  it("tidies Muse's mediums text", async () => {
+    const { acceptsLabel } = await import("../curate/view");
+    expect(acceptsLabel("all media")).toBe("All mediums");
+    expect(acceptsLabel("All fine-art mediums")).toBe("All mediums");
+    expect(acceptsLabel("painting; mural")).toBe("Painting, mural");
+    expect(acceptsLabel("")).toBe("");
+  });
+});
 
 describe("one template for every page", () => {
   const pages: Record<string, string> = {
@@ -50,7 +60,7 @@ describe("one template for every page", () => {
   it("website card and email describe a call with the same words, escaped", () => {
     const web = callCard(call(), 0);
     const email = renderIssueEmail({ issueId: "i", region: "seattle", picks: [call()], siteUrl: cfg.siteUrl, unsubscribeUrl: "u", mailingAddress: "PO" });
-    for (const text of ["Deadline Fri, Feb 12", "Free to enter", "Gallery · Bellevue", "Spring &lt;Show&gt;", "$500 prize"]) {
+    for (const text of ["Deadline Fri, Feb 12", "Free to enter", "Painting, drawing", "Gallery · Bellevue", "Spring &lt;Show&gt;", "$500 prize"]) {
       expect(web).toContain(text);
       expect(email.html).toContain(text);
     }

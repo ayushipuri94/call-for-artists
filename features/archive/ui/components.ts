@@ -59,7 +59,7 @@ export function callCard(o: Opportunity, i: number): string {
   const meta = [v.isFree ? `<b>${esc(v.fee)}</b>` : esc(v.fee), esc(v.compensation)].filter(Boolean).join(" · ");
   return `<article class="card" style="box-shadow:4px 4px 0 ${accent(i)}">
 <div><h3><a href="${esc(v.url)}" rel="nofollow noopener">${esc(v.title)}</a></h3><div class="where">${esc(v.where)}</div><p>${esc(v.summary)}</p></div>
-<div class="side"><span class="when">${esc(v.deadline)}</span>${meta ? `<div class="meta">${meta}</div>` : ""}</div></article>`;
+<div class="side"><span class="when">${esc(v.deadline)}</span>${v.accepts ? `<div class="meta"><b>Accepts:</b> ${esc(v.accepts)}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}</div></article>`;
 }
 
 export const cardList = (calls: Opportunity[], offset = 0) => `<div class="cards">${calls.map((o, i) => callCard(o, i + offset)).join("")}</div>`;

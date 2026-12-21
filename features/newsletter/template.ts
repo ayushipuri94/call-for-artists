@@ -47,7 +47,8 @@ function card(o: Opportunity, i: number, t: TemplateInput): string {
       <a href="${esc(clickUrl(t.siteUrl, v.id, t.issueId))}" style="display:block;margin:8px 0 2px;font:bold 18px/1.3 ${f.body};color:${c.ink};text-decoration:none">${esc(v.title)}</a>
       <div style="font:13px ${f.body};color:${c.soft}">${esc(v.where)}</div>
       <div style="font:15px/1.5 ${f.body};color:${c.ink};margin-top:8px">${esc(v.summary)}</div>
-      ${meta ? `<div style="font:13px ${f.body};color:${c.soft};margin-top:8px">${meta}</div>` : ""}
+      ${v.accepts ? `<div style="font:13px ${f.body};color:${c.soft};margin-top:8px"><b style="color:${c.ink}">Accepts:</b> ${esc(v.accepts)}</div>` : ""}
+      ${meta ? `<div style="font:13px ${f.body};color:${c.soft};margin-top:4px">${meta}</div>` : ""}
     </td></tr></table>
   </td></tr></table>
 </td></tr>`;
@@ -101,6 +102,7 @@ export function renderIssueEmail(t: TemplateInput): EmailParts {
       `${v.title} (${v.deadline})`,
       v.where,
       v.summary,
+      v.accepts ? `Accepts: ${v.accepts}` : "",
       [v.fee, v.compensation].filter(Boolean).join(" · "),
       clickUrl(t.siteUrl, v.id, t.issueId),
       "",

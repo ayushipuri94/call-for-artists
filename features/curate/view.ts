@@ -16,6 +16,18 @@ export interface CallView {
   isFree: boolean;
   fee: string; // "Free to enter" | "Entry fee: 35 USD" | ""
   compensation: string;
+  /** What art it accepts, e.g. "Painting, drawing, collage" or "All mediums". Empty if unknown. */
+  accepts: string;
+}
+
+/** Tidy Muse's mediums text: "painting; mural" -> "Painting, mural"; "all media" -> "All mediums". */
+export function acceptsLabel(mediums?: string): string {
+  const m = (mediums ?? "").trim();
+  if (!m) return "";
+  if (/^(all|any)\b.*(media|mediums?|disciplines?)$|^visual art,? all mediums$/i.test(m)) return "All mediums";
+  const parts = m.split(/\s*[;,]\s*/).filter(Boolean);
+  const text = parts.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function callView(o: Opportunity): CallView {
@@ -29,6 +41,7 @@ export function callView(o: Opportunity): CallView {
     isFree: o.isFree,
     fee: o.isFree ? "Free to enter" : o.entry_fee ? `Entry fee: ${o.entry_fee}` : "",
     compensation: o.compensation ?? "",
+    accepts: acceptsLabel(o.mediums),
   };
 }
 
