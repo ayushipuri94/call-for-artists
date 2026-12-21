@@ -1,18 +1,22 @@
 # ingest
 
-Validates, cleans and dedups Muse's Inbox rows. Pure logic in `ingest.ts` (runs in Node or a Cloudflare Worker); tests in `ingest.test.ts`.
+The Monday job. Moves every row out of the Inbox tab:
+- good rows -> **Calls** tab (the permanent inventory). New calls are added; calls found again just get `last_seen` bumped.
+- bad rows -> **Rejects** tab, with the reason
+- the Inbox ends up empty for next Sunday
 
-What it checks
-- Required columns present and well-formed (schema in `shared/types/opportunity.ts`)
-- Deadline is a real YYYY-MM-DD date and hasn't passed
-- URL parses; hosts not on the source list are kept but flagged
-- Duplicates: same cleaned URL, or same organization + title + deadline (catches one call posted on two sites)
+It also marks calls past their deadline as `expired`. Calls and Rejects are written before Inbox rows are deleted, so a crash part-way is safe to re-run.
 
-Try Muse's output locally
-1. In Google Sheets, open the Inbox tab, then File > Download > Comma-separated values.
-2. `pnpm install` then `pnpm ingest:local ~/Downloads/Inbox.csv`
-3. Read the summary, then `out/accepted.json` and `out/rejected.csv`.
+Files
+- `ingest.ts`: validate, clean, dedup (pure logic, works in Node or a Worker)
+- `run.ts`: the Monday job against the Sheet
+- `calls-sheet.ts`: Calls tab column layout
+- `sheet-cli.ts`: run it from your laptop
 
-Try it now with the sample: `pnpm ingest:local features/ingest/sample-inbox.csv`
+Run it
+```
+SHEET_ID=1l8eQrPz8uFbjohj4YFgYOtNmFtaiBwJCirjyiBfPDYc GOOGLE_SERVICE_ACCOUNT=key.json pnpm ingest:sheet --dry-run
+```
+Drop `--dry-run` to actually move rows. Prints each region's issue preview (top N from `shared/config/schedule.ts`).
 
-Next: a Sheets API reader so the Monday Worker pulls rows directly.
+Needs a Google service account with edit access to the Sheet (one-time setup, see the root README).

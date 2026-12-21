@@ -19,7 +19,7 @@ export const OpportunityType = z.enum([
 
 export const Format = z.enum(["in-person", "online", "hybrid"]);
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "deadline must be YYYY-MM-DD");
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be a date like 2027-02-14");
 
 export const InboxRow = z.object({
   title: z.string().min(3).max(200),
@@ -36,6 +36,7 @@ export const InboxRow = z.object({
   format: Format.optional(),
   mediums: z.string().max(200).optional(), // "painting; mural"
   source: z.string().max(200).optional(), // where it was found, if not the org's site
+  found_at: isoDate.optional(), // the Sunday Muse found it
 });
 export type InboxRow = z.infer<typeof InboxRow>;
 
@@ -49,4 +50,6 @@ export interface Opportunity extends InboxRow {
   status: OpportunityStatus;
   firstSeen: string;
   lastSeen: string;
+  /** Issue ids this call went out in, e.g. "2026-12-28-seattle". */
+  sentIn: string[];
 }

@@ -1,5 +1,5 @@
 import { InboxRow, type Opportunity } from "../../shared/types/opportunity";
-import { cleanUrl, hostOf, isFreeEntry, shortHash, squash } from "./normalize";
+import { cleanUrl, hostOf, isFreeEntry, normalizeDate, shortHash, squash } from "./normalize";
 
 export interface IngestContext {
   /** Today's date in the region's timezone, YYYY-MM-DD. */
@@ -33,7 +33,8 @@ function blankToUndefined(row: Record<string, unknown>): Record<string, unknown>
     const key = k.trim().toLowerCase();
     if (typeof v === "string") {
       const t = v.trim();
-      if (t !== "") out[key] = key === "region" ? t.toLowerCase() : t;
+      if (t === "") continue;
+      out[key] = key === "region" ? t.toLowerCase() : key === "deadline" || key === "found_at" ? normalizeDate(t) : t;
     } else if (v !== null && v !== undefined) {
       out[key] = v;
     }
@@ -117,6 +118,7 @@ export async function ingest(rawRows: Record<string, unknown>[], ctx: IngestCont
       status: "open",
       firstSeen: ctx.now,
       lastSeen: ctx.now,
+      sentIn: [],
     };
     result.inserts.push(opp);
     // Catch duplicates inside the same batch too.

@@ -27,6 +27,13 @@ describe("normalize", () => {
       "https://example.org/call?a=1&b=2",
     );
   });
+  it("normalizes dates Sheets rewrote", async () => {
+    const { normalizeDate } = await import("./normalize");
+    expect(normalizeDate("46376")).toBe("2026-12-20");
+    expect(normalizeDate("2/14/2027")).toBe("2027-02-14");
+    expect(normalizeDate("2027-02-14")).toBe("2027-02-14");
+    expect(normalizeDate("Feb 14")).toBe("Feb 14");
+  });
   it("reads entry fees", () => {
     expect(isFreeEntry("0")).toBe(true);
     expect(isFreeEntry("Free")).toBe(true);

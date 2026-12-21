@@ -42,3 +42,19 @@ export function isFreeEntry(fee: string | undefined): boolean {
   const nums = f.match(/\d+(\.\d+)?/g);
   return nums !== null && nums.every((n) => Number(n) === 0);
 }
+
+/**
+ * Sheets sometimes turns typed dates into its own formats. Bring them back to YYYY-MM-DD:
+ * "46376" (Sheets serial day), "12/20/2026" (US), "2026-12-20" (already fine).
+ * Anything else is returned unchanged so validation can reject it with a clear reason.
+ */
+export function normalizeDate(raw: string): string {
+  const s = raw.trim();
+  if (/^\d{5}$/.test(s)) {
+    const d = new Date(Date.UTC(1899, 11, 30) + Number(s) * 86_400_000);
+    return d.toISOString().slice(0, 10);
+  }
+  const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (us) return `${us[3]}-${us[1]!.padStart(2, "0")}-${us[2]!.padStart(2, "0")}`;
+  return s;
+}

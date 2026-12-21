@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "ingest:local": "tsx features/ingest/cli.ts"
+    "ingest:local": "tsx features/ingest/cli.ts",
+    "ingest:sheet": "tsx features/ingest/sheet-cli.ts"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

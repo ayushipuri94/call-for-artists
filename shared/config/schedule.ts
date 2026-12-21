@@ -3,7 +3,14 @@ export const schedule = {
   timezone: "America/Los_Angeles",
   ingest: { day: "monday", time: "06:00" },
   send: { day: "monday", time: "09:00" },
-  topN: 5,
+  /** Calls per region per issue. */
+  topN: 10,
+  /** Optional per-region override, e.g. { vancouver: 8 }. */
+  topNByRegion: {} as Partial<Record<"seattle" | "vancouver", number>>,
   /** Skip calls whose deadline is fewer than this many days after the send. */
   skipWindowDays: 3,
 } as const;
+
+export function topNFor(region: "seattle" | "vancouver"): number {
+  return schedule.topNByRegion[region] ?? schedule.topN;
+}
