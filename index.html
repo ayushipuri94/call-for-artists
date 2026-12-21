@@ -67,6 +67,7 @@ form{max-width:460px}
 .about p{font-size:15px;margin:0 0 14px}.about .small{font-size:14px;color:#6f6a63}
 @media (max-width:760px){.join{grid-template-columns:1fr}.about{border-left:0;border-top:2px dashed #d9d0c3;padding:18px 0 0;margin-top:24px}}
 .list .lede{max-width:68ch}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .faq{border-top:2px dashed #d9d0c3;margin-top:30px;padding-top:18px}
 .faq h2{font:700 30px/1.1 Caveat, 'Comic Sans MS', cursive;margin:0 0 6px}
 .faq details{border-bottom:1px dashed #e4ddd2;padding:9px 0}
@@ -94,9 +95,10 @@ footer{font-size:13px;color:#6f6a63;margin:24px 0 0}
 <label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
 <div class="label" id="city-label">Your city</div><div class="cities" role="radiogroup" aria-labelledby="city-label"><label class="pill"><input type="radio" name="region" value="seattle" checked required><span style="--tint:#9fe0c4">Seattle</span></label><label class="pill"><input type="radio" name="region" value="vancouver" required><span style="--tint:#cfb7e8">Vancouver</span></label></div>
 <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">Yes, email me a weekly list of open calls for artists in my city. I can unsubscribe any time with one click.</label></div>
+<div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
 <button type="submit">Send me the weekly calls</button>
-</form><script>{const f=document.currentScript.previousElementSibling;f.addEventListener("submit",e=>{e.preventDefault();if(f.querySelector(".msg"))return;const p=document.createElement("p");p.className="msg";p.style.marginTop="14px";p.textContent="Thanks! Email signups open very soon. Bookmark this page for this week's calls in the meantime.";f.append(p)})}</script><p class="trust">Made with love by Ayushi, a fellow artist. Your email stays with me: no spam, never shared, unsubscribe in one click.</p></div>
+</form><p class="trust">Made with love by Ayushi, a fellow artist. Your email stays with me: no spam, never shared, unsubscribe in one click.</p></div>
 <aside class="about"><h3>Where these calls come from</h3>
 <p>Hand-picked from chats with artists at events, local recommendations, lots of networking, and a weekly sweep of galleries and arts sites.</p>
 <p>The list gets refreshed every Sunday.</p>
