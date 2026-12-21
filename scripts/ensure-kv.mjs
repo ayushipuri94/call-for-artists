@@ -12,7 +12,8 @@ const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account
 });
 const body = await res.json();
 if (!body.success) throw new Error(`Listing KV namespaces failed: ${JSON.stringify(body.errors)}`);
-let id = body.result.find((n) => n.title === TITLE)?.id;
+// wrangler may prefix the title (e.g. "worker-art-calls-subscribers"), so match the ending.
+let id = body.result.find((n) => n.title === TITLE || n.title.endsWith(`-${TITLE}`))?.id;
 if (!id) {
   const out = wrangler("kv", "namespace", "create", TITLE);
   id = out.match(/[0-9a-f]{32}/)?.[0];
@@ -22,3 +23,10 @@ if (!id) {
 const toml = "apps/proxy/wrangler.toml";
 writeFileSync(toml, readFileSync(toml, "utf8").replace("__SUBSCRIBERS_KV_ID__", id));
 console.log(`Signups KV: ${TITLE} (${id})`);
+
+const keys = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/storage/kv/namespaces/${id}/keys?limit=1000`, {
+  headers: { authorization: `Bearer ${token}` },
+}).then((r) => r.json());
+const byRegion = {};
+for (const k of keys.result ?? []) byRegion[k.metadata?.region ?? "?"] = (byRegion[k.metadata?.region ?? "?"] ?? 0) + 1;
+console.log(`Signups waiting in KV: ${keys.result?.length ?? 0} ${JSON.stringify(byRegion)}`); // counts only, no emails in logs

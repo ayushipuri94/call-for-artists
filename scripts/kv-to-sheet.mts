@@ -16,7 +16,7 @@ const api = (path: string, init: RequestInit = {}) =>
   });
 
 const list = (await (await api("?per_page=100")).json()) as { result: { id: string; title: string }[] };
-const ns = list.result.find((n) => n.title === "art-calls-subscribers")?.id;
+const ns = list.result.find((n) => n.title === "art-calls-subscribers" || n.title.endsWith("-art-calls-subscribers"))?.id;
 if (!ns) {
   console.log("No signups KV yet; nothing to move.");
   process.exit(0);
