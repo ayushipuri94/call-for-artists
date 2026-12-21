@@ -1,4 +1,7 @@
 User-agent: *
 Disallow: /calls-for-artists/go/
 Disallow: /calls-for-artists/unsubscribe
+
+# AI answer engines are welcome. Plain-text index: https://ayushidrawsablank.com/calls-for-artists/llms.txt
+
 Sitemap: https://ayushidrawsablank.com/calls-for-artists/sitemap.xml
