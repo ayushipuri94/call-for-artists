@@ -3,7 +3,9 @@
 A weekly email of open calls for artists near you, by Ayushi Draws a Blank.
 Launching for Seattle and Vancouver.
 
-**Design doc:** https://claude.ai/artifact/No2gNeZwgPmcTXXJMmHZSd
+**Design doc:** https://claude.ai/artifact/No2gNeZwgPmcTXXJMmHZSd  
+**Website preview** (this week's real calls, signup not live yet): https://claude.ai/artifact/SPpyZ6vwoR6BkAnWBvG4Du  
+**Live site:** not deployed yet, see [docs/SETUP.md](docs/SETUP.md)
 
 ## How it works
 Muse finds calls on Sunday evening and writes them to the Inbox tab of the Google Sheet. On Monday at 6 am PT a Cloudflare Worker moves them into the permanent Calls tab (deduped, expired ones marked). At 9 am it picks the top 10 per region from all open, unsent calls (free entry first, then soonest deadline) and emails subscribers. The same Worker serves the website: signup, region pages, unsubscribe, click tracking.
