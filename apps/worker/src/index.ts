@@ -20,6 +20,11 @@ import { runWeeklySend } from "../../../features/newsletter/send";
 import { handleSubscribe, turnstileVerifier } from "../../../features/signup/handler";
 import { SheetSubscriberStore } from "../../../features/signup/store";
 import { unsubscribe } from "../../../features/unsubscribe/handler";
+import emailBottom from "../assets/email-bottom.png";
+import emailTop from "../assets/email-top.png";
+
+/** Doodle images used in the newsletter (drawn by `pnpm render:email-art`). */
+const ASSETS: Record<string, ArrayBuffer> = { "email-top.png": emailTop, "email-bottom.png": emailBottom };
 
 export interface Env {
   SHEET_ID: string;
@@ -127,6 +132,10 @@ export default {
         if (!target) return Response.redirect(`${cfg.siteUrl}/`, 302);
         ctx.waitUntil(logEvent(services(env).sheets, "click", now, { callId: id, issueId: url.searchParams.get("i") ?? "" }));
         return Response.redirect(target, 302);
+      }
+      if (req.method === "GET" && path.startsWith("/assets/")) {
+        const file = ASSETS[path.slice(8)];
+        if (file) return new Response(file, { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } });
       }
       if (path === "/sitemap.xml") return new Response(sitemap(cfg, today), { headers: { "content-type": "application/xml" } });
       if (path === "/robots.txt") return new Response(robots(cfg), { headers: { "content-type": "text/plain" } });

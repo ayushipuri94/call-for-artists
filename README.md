@@ -37,3 +37,10 @@ Organized by feature. Each folder in `features/` owns its logic, routes, jobs an
 | features/monitoring | Run log + alerts |
 
 The Muse hand-off contract is `shared/types/opportunity.ts`.
+
+## Look and feel
+All styling lives in `shared/brand/`:
+- `theme.ts`: colours, fonts, names. Change a colour here and the website and email both follow.
+- `doodles.ts`: the hand-drawn doodles and where they sit around the page. Add a doodle by adding its paths, then placing it in `SCATTER`.
+
+The website draws the doodles live as SVG. The email uses two doodle strips drawn into PNGs (email apps can't show live SVG). After changing doodles or colours, run `pnpm render:email-art` to redraw them.

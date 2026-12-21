@@ -3,6 +3,12 @@ main = "src/index.ts"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Newsletter doodle images are bundled into the Worker and served at /assets/.
+[[rules]]
+type = "Data"
+globs = ["**/*.png"]
+fallthrough = false
+
 # 6 am and 9 am Pacific on Mondays. Each runs at both UTC hours (winter and summer);
 # the code checks Pacific time and only acts at the right one.
 [triggers]

@@ -1,0 +1,28 @@
+/**
+ * The Ayushi Draws a Blank look, in one place. Website pages and the newsletter both read from here,
+ * so changing a colour or font here changes it everywhere.
+ */
+export const theme = {
+  colors: {
+    paper: "#fbf8f3", // page background behind the doodles
+    panel: "#ffffff",
+    ink: "#22201d",
+    soft: "#6f6a63",
+    coral: "#ff8a73",
+    sun: "#ffd25e",
+    sky: "#8fd0ee",
+    mint: "#9fe0c4",
+    lilac: "#cfb7e8",
+  },
+  /** Rotating accent for cards and chips. */
+  accents: ["#9fe0c4", "#cfb7e8", "#ffd25e", "#8fd0ee", "#ff8a73"],
+  fonts: {
+    hand: "Caveat, 'Comic Sans MS', cursive", // titles
+    body: "Nunito, 'Helvetica Neue', Arial, sans-serif",
+    googleHref: "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap",
+  },
+  brandName: "Ayushi Draws a Blank",
+  productName: "Art Calls in your city!",
+} as const;
+
+export const accent = (i: number) => theme.accents[i % theme.accents.length]!;

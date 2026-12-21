@@ -26,6 +26,7 @@ for (const region of ["seattle", "vancouver"] as Region[]) {
   const email = renderIssueEmail({
     issueId: issue.id, regionLabel: REGION_LABELS[region], regionPath: region, picks: issue.picks, siteUrl,
     unsubscribeUrl: `${siteUrl}/unsubscribe?token=preview`, mailingAddress: "PO Box 0000, Seattle, WA 98101",
+    assetsUrl: process.env.PREVIEW_ASSETS ?? new URL("../../apps/worker/assets", import.meta.url).href,
   });
   writeFileSync(`out/email-${region}.html`, email.html);
   writeFileSync(`out/page-${region}.html`, regionPage({ siteUrl, basePath: "/calls-for-artists", turnstileSiteKey: "preview" }, region, calls, today));

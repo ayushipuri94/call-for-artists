@@ -1,4 +1,10 @@
-/** Server-rendered pages: fast, no JavaScript needed, easy for search engines to read. */
+/**
+ * Website pages, server-rendered: fast, no JavaScript needed, easy for search engines to read.
+ * Every page shares one layout: a white panel floating over the doodle background.
+ * Look and feel come from shared/brand (theme + doodles).
+ */
+import { doodleBackground, UNDERLINE } from "../../shared/brand/doodles";
+import { accent, theme } from "../../shared/brand/theme";
 import type { Opportunity } from "../../shared/types/opportunity";
 import type { Region } from "../curate/pick";
 import { prettyDate } from "../newsletter/template";
@@ -17,35 +23,69 @@ export const REGION_META: Record<Region, { label: string; long: string }> = {
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const { colors: c, fonts: f } = theme;
+
+/** Panel widths: narrow enough that the doodles stay visible around it. */
+const WIDTH = { narrow: 460, form: 500, list: 600 } as const;
 
 const CSS = `
-*{box-sizing:border-box}body{margin:0;background:#f6f1e9;color:#1f1d1a;font:17px/1.55 Georgia,'Times New Roman',serif}
-a{color:#b5543c}main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
-.brand{font:13px Arial,sans-serif;color:#7a7168;text-decoration:none}h1{font-size:34px;line-height:1.15;margin:6px 0 10px}
-h2{font-size:22px;margin:34px 0 12px}.lede{font-size:18px;color:#3a3631}
-.card{background:#fff;border:1px solid #e8e1d6;border-radius:12px;padding:16px 18px;margin:0 0 14px}
-.when{font:bold 12px Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#b5543c}
-.card h3{margin:4px 0 2px;font-size:19px;line-height:1.3}.card h3 a{color:#1f1d1a;text-decoration:none}
-.where{font:13px Arial,sans-serif;color:#7a7168}.meta{font:13px Arial,sans-serif;color:#5d7a52;margin-top:8px}
-form.signup{background:#fff;border:1px solid #e8e1d6;border-radius:12px;padding:18px;margin:22px 0}
-label{display:block;font:14px Arial,sans-serif;margin:10px 0 4px}input[type=email],select{width:100%;padding:11px;font-size:16px;border:1px solid #cfc6b8;border-radius:8px;background:#fff}
-.consent{display:flex;gap:8px;align-items:flex-start;font:14px/1.4 Arial,sans-serif;margin:14px 0}
-button{background:#1f1d1a;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:16px;cursor:pointer}
-.error{background:#fbe9e4;border-radius:8px;padding:10px 12px;font:14px Arial,sans-serif}
-.regions a{display:inline-block;margin:0 10px 10px 0;padding:10px 16px;background:#fff;border:1px solid #e8e1d6;border-radius:999px;text-decoration:none;color:#1f1d1a}
-footer{font:12px Arial,sans-serif;color:#8a8178;margin-top:40px}`;
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:${c.paper};color:${c.ink};font:17px/1.55 ${f.body};overflow-x:clip;min-height:100vh}
+a{color:${c.ink}}
+.doodles{position:fixed;inset:0;z-index:0;pointer-events:none}
+.doodles svg{position:absolute;width:var(--s);height:var(--s);transform:rotate(var(--r));overflow:visible}
+.doodles svg:nth-child(3n){animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:rotate(var(--r)) translateY(-4px)}}
+main{position:relative;z-index:1;margin:64px auto;padding:0 18px}
+.panel{background:${c.panel};border:2px solid ${c.ink};border-radius:22px;padding:30px 28px 26px;box-shadow:6px 6px 0 ${c.ink}}
+.brand{font-size:14px;color:${c.soft};margin:0;text-decoration:none;display:inline-block}
+h1{font:700 52px/1 ${f.hand};margin:12px 0 4px}
+.under{display:block;width:210px;height:16px;margin:0 0 14px}
+h2{font:700 32px/1.1 ${f.hand};margin:30px 0 12px}
+.lede{font-size:17px;margin:0 0 20px}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input[type=email],select{width:100%;font:16px ${f.body};padding:12px 14px;border:2px solid ${c.ink};border-radius:12px;background:#fff;color:${c.ink}}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid ${c.sky};outline-offset:2px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;margin:16px 0 20px}
+.consent input{width:20px;height:20px;margin-top:1px;accent-color:${c.ink};flex:none}
+.consent label{margin:0;font-weight:400}
+button{font:700 17px ${f.body};background:${c.ink};color:#fff;border:0;border-radius:999px;padding:14px 26px;cursor:pointer;box-shadow:4px 4px 0 ${c.coral};min-height:48px}
+button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 ${c.coral}}
+.msg{font-size:14px;background:#fff1ec;border-radius:10px;padding:10px 12px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chips a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;border:2px solid ${c.ink};border-radius:999px;padding:10px 18px;background:#fff;min-height:48px}
+.chips a span{font-weight:400;color:${c.soft}}
+.card{border:2px solid ${c.ink};border-radius:14px;padding:14px 16px;margin:0 0 16px;background:#fff}
+.when{display:inline-block;font-size:12px;font-weight:700;background:${c.sun};border-radius:999px;padding:2px 10px}
+.card h3{margin:8px 0 2px;font-size:18px;line-height:1.3}
+.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.where{font-size:13px;color:${c.soft}}
+.card p{margin:8px 0 0;font-size:15px}
+.meta{font-size:13px;margin-top:8px;color:${c.soft}}.meta b{color:${c.ink}}
+footer{font-size:13px;color:${c.soft};margin:24px 0 0}
+@media (max-width:760px){.doodles .far{display:none}.doodles svg{width:calc(var(--s)*.7);height:calc(var(--s)*.7)}}
+@media (max-width:520px){main{margin:40px auto}.panel{padding:24px 18px;box-shadow:4px 4px 0 ${c.ink}}h1{font-size:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}`;
 
-export function layout(cfg: SiteConfig, p: { title: string; description: string; path: string; body: string; noindex?: boolean; head?: string }): string {
+export function layout(
+  cfg: SiteConfig,
+  p: { title: string; description: string; path: string; body: string; width?: keyof typeof WIDTH; noindex?: boolean; head?: string },
+): string {
   const url = `${cfg.siteUrl}${p.path}`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.title)}</title><meta name="description" content="${esc(p.description)}"><link rel="canonical" href="${esc(url)}">
 ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">
-<style>${CSS}</style>${p.head ?? ""}</head><body><main>
-<a class="brand" href="${cfg.basePath}/">Ayushi Draws a Blank · Art Calls in your city!</a>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="${f.googleHref}">
+<style>${CSS}</style>${p.head ?? ""}</head><body>
+${doodleBackground()}
+<main style="max-width:${WIDTH[p.width ?? "form"]}px"><div class="panel">
+<a class="brand" href="${cfg.basePath}/">${esc(theme.brandName)}</a>
 ${p.body}
 <footer>Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
-</main>${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
+</div></main>
+${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
 }
 
 const ERRORS: Record<string, string> = {
@@ -56,17 +96,19 @@ const ERRORS: Record<string, string> = {
 };
 
 export function signupForm(cfg: SiteConfig, preset?: Region): string {
-  return `<form class="signup" method="post" action="${cfg.basePath}/api/subscribe">
-<label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email">
+  return `<form method="post" action="${cfg.basePath}/api/subscribe">
+<label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
 <label for="region">Your city</label><select id="region" name="region" required>
 ${(Object.keys(REGION_META) as Region[]).map((r) => `<option value="${r}"${r === preset ? " selected" : ""}>${REGION_META[r].label}</option>`).join("")}
 </select>
-<div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent" style="margin:0">${esc(CONSENT_TEXT)}</label></div>
-<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}"></div>
-<p><button type="submit">Send me the weekly calls</button></p></form>`;
+<div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">${esc(CONSENT_TEXT)}</label></div>
+<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>
+<button type="submit">Send me the weekly calls</button></form>`;
 }
 
 const TURNSTILE = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+
+const title = (text: string) => `<h1>${esc(text)}</h1>${UNDERLINE}`;
 
 export function landingPage(cfg: SiteConfig, counts: Record<Region, number>, error?: string): string {
   return layout(cfg, {
@@ -74,21 +116,24 @@ export function landingPage(cfg: SiteConfig, counts: Record<Region, number>, err
     description: "A free weekly email of open calls for artists: exhibitions, grants, residencies, public art and juried shows in Seattle and Vancouver.",
     path: "/",
     head: TURNSTILE,
-    body: `<h1>Art Calls in your city!</h1>
-<p class="lede">Every Monday, the best open calls for visual artists near you: exhibitions, grants, residencies, public art and juried shows. Free-to-enter calls first. One short email, no noise.</p>
-${error && ERRORS[error] ? `<p class="error">${esc(ERRORS[error]!)}</p>` : ""}
+    body: `${title(theme.productName)}
+<p class="lede">Every Monday, the best open calls for visual artists near you. Exhibitions, grants, residencies, public art. Free-to-enter first, one short email.</p>
+${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
 ${signupForm(cfg)}
-<h2>Browse open calls now</h2>
-<p class="regions">${(Object.keys(REGION_META) as Region[]).map((r) => `<a href="${cfg.basePath}/${r}">${REGION_META[r].label} · ${counts[r]} open</a>`).join("")}</p>`,
+<h2>Peek at this week's calls</h2>
+<div class="chips">${(Object.keys(REGION_META) as Region[])
+      .map((r, i) => `<a href="${cfg.basePath}/${r}" style="box-shadow:3px 3px 0 ${accent(i)}">${REGION_META[r].label} <span>${counts[r]} open</span></a>`)
+      .join("")}</div>`,
   });
 }
 
-function card(o: Opportunity): string {
+export function callCard(o: Opportunity, i: number): string {
   const where = [o.organization, o.city ?? (o.region === "remote" ? "Remote / online" : "")].filter(Boolean).join(" · ");
-  const meta = [o.isFree ? "Free to enter" : o.entry_fee ? `Entry fee: ${o.entry_fee}` : "", o.compensation ?? ""].filter(Boolean).join(" · ");
-  return `<article class="card"><div class="when">Deadline ${esc(prettyDate(o.deadline))}</div>
+  const fee = o.isFree ? "<b>Free to enter</b>" : o.entry_fee ? `Entry fee: ${esc(o.entry_fee)}` : "";
+  const meta = [fee, o.compensation ? esc(o.compensation) : ""].filter(Boolean).join(" · ");
+  return `<article class="card" style="box-shadow:4px 4px 0 ${accent(i)}"><span class="when">Deadline ${esc(prettyDate(o.deadline))}</span>
 <h3><a href="${esc(o.url)}" rel="nofollow noopener">${esc(o.title)}</a></h3><div class="where">${esc(where)}</div>
-<p style="margin:8px 0 0">${esc(o.summary)}</p>${meta ? `<div class="meta">${esc(meta)}</div>` : ""}</article>`;
+<p>${esc(o.summary)}</p>${meta ? `<div class="meta">${meta}</div>` : ""}</article>`;
 }
 
 /** Open calls for a region (plus remote), soonest deadline first. The evergreen SEO page. */
@@ -103,17 +148,18 @@ export function regionPage(cfg: SiteConfig, region: Region, calls: Opportunity[]
     title: `Open calls for artists in ${meta.label} (${open.length} open now)`,
     description: `${open.length} open calls for visual artists in ${meta.long}, plus remote calls. Exhibitions, grants, residencies and public art, updated every week.`,
     path: `/${region}`,
+    width: "list",
     head: TURNSTILE,
-    body: `<h1>Open calls for artists in ${esc(meta.label)}</h1>
+    body: `${title(`Open calls in ${meta.label}`)}
 <p class="lede">${local.length} calls in ${esc(meta.long)}, and ${remote.length} you can apply to from anywhere. Updated every Monday.</p>
-${local.map(card).join("") || "<p>No open local calls right now. Check back Monday.</p>"}
-${remote.length ? `<h2>Remote and online calls</h2>${remote.map(card).join("")}` : ""}
-<h2>Get these in your inbox every Monday</h2>${signupForm(cfg, region)}`,
+${local.map(callCard).join("") || "<p>No open local calls right now. Check back Monday.</p>"}
+${remote.length ? `<h2>Remote and online</h2>${remote.map((o, i) => callCard(o, i + local.length)).join("")}` : ""}
+<h2>Get these every Monday</h2>${signupForm(cfg, region)}`,
   });
 }
 
-export function messagePage(cfg: SiteConfig, title: string, html: string): string {
-  return layout(cfg, { title, description: title, path: "/", noindex: true, body: `<h1>${esc(title)}</h1>${html}` });
+export function messagePage(cfg: SiteConfig, heading: string, html: string): string {
+  return layout(cfg, { title: heading, description: heading, path: "/", noindex: true, width: "narrow", body: `${title(heading)}${html}` });
 }
 
 export function unsubscribeConfirmPage(cfg: SiteConfig, token: string): string {
