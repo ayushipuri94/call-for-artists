@@ -35,6 +35,17 @@ export const DOODLES: Record<string, Doodle> = {
   dots: { lines: ["M20 50 l0.1 0", "M50 40 l0.1 0", "M80 55 l0.1 0", "M35 70 l0.1 0", "M65 72 l0.1 0"], fat: true },
   scribble: { lines: ["M14 60 C20 30 40 70 46 40 C52 18 60 74 70 46 C76 30 86 56 90 40"] },
   asterisk: { lines: ["M50 20 L50 80", "M24 35 L76 65", "M76 35 L24 65"] },
+  sparkle: { fill: ["M50 14 C54 40 60 46 86 50 C60 54 54 60 50 86 C46 60 40 54 14 50 C40 46 46 40 50 14 Z", C.sun], lines: ["M50 14 C54 40 60 46 86 50 C60 54 54 60 50 86 C46 60 40 54 14 50 C40 46 46 40 50 14 Z"] },
+  smiley: { fill: ["M50 18 a32 32 0 1 0 0.1 0 Z", C.sun], lines: ["M50 18 a32 32 0 1 0 0.1 0", "M40 42 l0.1 0", "M60 42 l0.1 0", "M36 58 C42 70 58 70 64 58"] },
+  leaf: { fill: ["M20 80 C20 40 50 20 82 18 C80 50 60 80 20 80 Z", C.mint], lines: ["M20 80 C20 40 50 20 82 18 C80 50 60 80 20 80 Z", "M20 80 L66 34", "M40 60 L40 48", "M52 48 L62 48"] },
+  bulb: { fill: ["M50 16 C32 16 24 32 28 46 C32 56 40 60 40 70 L60 70 C60 60 68 56 72 46 C76 32 68 16 50 16 Z", C.sun], lines: ["M50 16 C32 16 24 32 28 46 C32 56 40 60 40 70 L60 70 C60 60 68 56 72 46 C76 32 68 16 50 16 Z", "M42 78 L58 78", "M44 86 L56 86"] },
+  envelope: { fill: ["M16 30 L84 30 L84 74 L16 74 Z", C.lilac], lines: ["M16 30 L84 30 L84 74 L16 74 Z", "M16 30 L50 56 L84 30"] },
+  tube: { fill: ["M30 20 L70 20 L64 74 L36 74 Z", C.sky], lines: ["M30 20 L70 20 L64 74 L36 74 Z", "M42 74 L58 74 L58 88 L42 88 Z", "M34 30 L66 30"] },
+  rainbow: { fill: ["M14 74 A36 36 0 0 1 86 74 Z", C.coral], lines: ["M14 74 A36 36 0 0 1 86 74", "M26 74 A24 24 0 0 1 74 74", "M38 74 A12 12 0 0 1 62 74"] },
+  drop: { fill: ["M50 14 C40 34 28 48 28 62 C28 76 38 86 50 86 C62 86 72 76 72 62 C72 48 60 34 50 14 Z", C.sky], lines: ["M50 14 C40 34 28 48 28 62 C28 76 38 86 50 86 C62 86 72 76 72 62 C72 48 60 34 50 14 Z", "M40 64 C40 72 46 76 52 76"] },
+  mug: { fill: ["M24 34 L68 34 L64 82 L28 82 Z", C.coral], lines: ["M24 34 L68 34 L64 82 L28 82 Z", "M68 44 C84 44 84 66 66 66", "M38 26 C34 20 42 16 38 10", "M52 26 C48 20 56 16 52 10"] },
+  triangle: { fill: ["M50 18 L86 80 L14 80 Z", C.mint], lines: ["M50 18 L86 80 L14 80 Z"] },
+  circle: { lines: ["M50 18 C72 18 84 34 82 52 C80 72 62 84 44 82 C26 80 16 64 18 48 C20 30 36 20 54 22"] },
 };
 
 /** [doodle, left %, top %, size px, rotation deg, hide on phones] */
@@ -47,6 +58,15 @@ export const SCATTER: Placement[] = [
   ["eye", 88, 42, 106, -8, true], ["pencil", 92, 64, 94, 20, true], ["flower", 82, 82, 108, -6], ["moon", 68, 93, 66, 18, true],
   ["zigzag", 40, 96, 80, -4, true], ["frame", 66, 3, 78, -10, true], ["asterisk", 26, 14, 44, 0, true], ["loops", 80, 72, 88, 8, true],
   ["sun", 95, 4, 72, 0], ["scribble", 3, 95, 88, 6, true], ["asterisk", 90, 93, 38, 20], ["dots", 76, 31, 56, 0, true],
+  // left side
+  ["sparkle", 16, 23, 54, 0], ["drop", 3, 23, 50, 0, true], ["leaf", 20, 49, 70, -20, true], ["tube", 9, 50, 64, -12, true],
+  ["smiley", 6, 69, 70, -8], ["envelope", 22, 66, 62, -10, true], ["triangle", 19, 86, 50, 14, true], ["bulb", 3, 82, 62, 8, true],
+  ["circle", 24, 33, 48, 0, true],
+  // right side
+  ["mug", 96, 31, 68, 6, true], ["smiley", 77, 18, 52, 10, true], ["rainbow", 80, 54, 80, 0], ["sparkle", 96, 50, 44, 20],
+  ["leaf", 97, 77, 60, 30, true], ["envelope", 75, 87, 56, 8, true], ["drop", 85, 96, 44, 0, true], ["circle", 77, 43, 44, 0, true],
+  // top and bottom edges
+  ["sparkle", 50, 2, 34, 0, true], ["squiggle", 56, 97, 68, 4, true], ["triangle", 30, 3, 38, -10, true], ["heart", 28, 97, 40, -6, true],
 ];
 
 /** One doodle as an <svg>. `style` positions it; `cls` adds classes. */

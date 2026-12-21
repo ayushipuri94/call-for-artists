@@ -15,8 +15,8 @@ const W = 600;
 
 type P = [string, number, number, number, number]; // name, x px, y px, size, rotation
 const strips: Record<string, { h: number; items: P[] }> = {
-  "email-top": { h: 96, items: [["brush", 40, 50, 70, -14], ["star", 130, 34, 46, 10], ["squiggle", 210, 62, 60, -6], ["palette", 300, 46, 66, 8], ["spiral", 380, 40, 48, 0], ["cloud", 460, 52, 64, 6], ["sun", 556, 42, 54, 0]] },
-  "email-bottom": { h: 96, items: [["heart", 46, 46, 50, 12], ["dots", 120, 58, 44, 0], ["pencil", 200, 48, 58, 20], ["eye", 300, 50, 66, -8], ["zigzag", 390, 54, 52, -4], ["flower", 470, 46, 64, -6], ["moon", 556, 50, 46, 18]] },
+  "email-top": { h: 96, items: [["brush", 36, 50, 66, -14], ["sparkle", 88, 26, 28, 0], ["star", 132, 40, 44, 10], ["drop", 176, 66, 30, 0], ["squiggle", 224, 58, 54, -6], ["palette", 298, 46, 62, 8], ["smiley", 362, 64, 34, -8], ["spiral", 400, 32, 40, 0], ["cloud", 462, 54, 60, 6], ["sparkle", 512, 22, 24, 20], ["sun", 560, 46, 52, 0]] },
+  "email-bottom": { h: 96, items: [["heart", 40, 46, 46, 12], ["leaf", 92, 62, 40, -20], ["dots", 140, 34, 36, 0], ["pencil", 196, 52, 54, 20], ["envelope", 254, 34, 38, -10], ["eye", 312, 56, 60, -8], ["rainbow", 376, 40, 46, 0], ["zigzag", 428, 62, 46, -4], ["flower", 486, 44, 58, -6], ["triangle", 530, 72, 28, 14], ["moon", 566, 40, 42, 18]] },
 };
 
 const chrome = ["google-chrome", "chromium", "chromium-browser"].find((b) => { try { execFileSync("which", [b]); return true; } catch { return false; } });
