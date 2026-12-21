@@ -5,6 +5,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light}
+@view-transition{navigation:auto}
+.panel{view-transition-name:panel}nav.tabs{view-transition-name:tabs}h1{view-transition-name:title}
+::view-transition-group(*){animation-duration:.35s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fbf8f3;color:#22201d;font:17px/1.55 Nunito, 'Helvetica Neue', Arial, sans-serif;overflow-x:clip;min-height:100vh}
 a{color:#22201d}
