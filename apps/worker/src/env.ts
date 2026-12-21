@@ -18,10 +18,4 @@ export interface Env {
   SES_CONFIGURATION_SET?: string;
   /** Workers Analytics Engine dataset "art_calls": business events for Cloudflare's dashboards. */
   METRICS?: AnalyticsEngineDataset;
-  /** Private stats page (/stats). Locked until Cloudflare Access is set up for it. */
-  ACCESS_TEAM_DOMAIN?: string; // "ayushidrawsablank.cloudflareaccess.com"
-  ACCESS_AUD?: string; // the Access application's audience tag
-  CF_ACCOUNT_ID?: string;
-  CF_WEB_ANALYTICS_SITE?: string; // Web Analytics site tag
-  CF_ANALYTICS_TOKEN?: string; // secret: Cloudflare API token with "Account Analytics: Read"
 }

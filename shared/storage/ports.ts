@@ -82,18 +82,6 @@ export interface RunLog {
   record(at: string, job: string, ok: boolean, summary: string): Promise<void>;
 }
 
-/** Rows the private stats page needs, as the Sheet holds them. No emails. */
-export interface StatsRows {
-  subscribers: { region: string; status: string; createdAt: string; source: string }[];
-  events: { at: string; kind: string; source: string; session: string; country: string }[];
-  calls: { status: string; deadline: string }[];
-  sends: { status: string; at: string }[];
-  runs: { at: string; job: string; result: string; summary: string }[];
-}
-export interface StatsReader {
-  read(): Promise<StatsRows>;
-}
-
 /** Everything, bundled. Built once per request/job by the composition root. */
 export interface Storage {
   calls: CallRepository;
