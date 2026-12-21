@@ -7,7 +7,7 @@ import { dataRange, TABS } from "./tabs";
 export const SUBSCRIBER_COLUMNS = TABS.subscribers.columns;
 
 const toRow = (s: Subscriber): string[] => [
-  s.email, s.region, s.status, s.consent.at, s.consent.ip, s.consent.formTextVersion, s.unsubscribeToken, s.createdAt,
+  s.email, s.region, s.status, s.consent.at, s.consent.ip, s.consent.formTextVersion, s.unsubscribeToken, s.createdAt, s.source ?? "",
 ];
 
 const fromRow = (r: string[]): Subscriber => ({
@@ -17,6 +17,7 @@ const fromRow = (r: string[]): Subscriber => ({
   consent: { at: r[3] ?? "", ip: r[4] ?? "", formTextVersion: r[5] ?? "" },
   unsubscribeToken: r[6] ?? "",
   createdAt: r[7] ?? "",
+  ...(r[8] ? { source: r[8] } : {}),
 });
 
 export class SheetSubscriberStore implements SubscriberStore {

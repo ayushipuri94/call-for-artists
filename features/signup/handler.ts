@@ -1,3 +1,4 @@
+import { cleanSource } from "../analytics/events";
 import { isRegion } from "../../shared/config/regions";
 import type { Subscriber, SubscriberRegion, SubscriberStore } from "../../shared/types/subscriber";
 
@@ -23,7 +24,7 @@ export type SignupOutcome =
   | { ok: false; error: "invalid-email" | "invalid-region" | "no-consent" | "bot-check-failed" };
 
 export async function subscribe(
-  input: { email: string; region: string; consent: boolean; turnstileToken: string; ip: string },
+  input: { email: string; region: string; consent: boolean; turnstileToken: string; ip: string; source?: string },
   deps: SignupDeps,
 ): Promise<SignupOutcome> {
   const email = input.email.trim().toLowerCase();
@@ -47,6 +48,7 @@ export async function subscribe(
     consent: { at: now, ip: input.ip, formTextVersion: CONSENT_TEXT_VERSION },
     unsubscribeToken: existing?.unsubscribeToken || deps.newToken(),
     createdAt: existing?.createdAt || now,
+    ...(existing?.source || input.source ? { source: existing?.source || input.source! } : {}),
   };
   await deps.store.save(sub);
   return { ok: true, status: existing ? "resubscribed" : "subscribed" };
@@ -67,6 +69,7 @@ export async function handleSubscribe(req: Request, deps: SignupDeps): Promise<R
       consent: body.consent === true || body.consent === "yes" || body.consent === "on",
       turnstileToken: String(body["cf-turnstile-response"] ?? ""),
       ip: req.headers.get("cf-connecting-ip") ?? "",
+      source: cleanSource(body.source),
     },
     deps,
   );

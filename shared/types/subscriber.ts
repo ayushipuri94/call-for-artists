@@ -15,6 +15,8 @@ export interface Subscriber {
   consent: Consent;
   unsubscribeToken: string;
   createdAt: string;
+  /** Where they came from when they signed up ("instagram.com", "direct"…). */
+  source?: string;
 }
 
 /** Storage seam: Google Sheet for the MVP, D1 later. */

@@ -38,7 +38,8 @@ function cityPills(preset: Region): string {
 /** Signup form, used on the home page and at the bottom of each city page. */
 export function signupForm(cfg: SiteConfig, opts: { preset?: Region; trust?: boolean } = {}): string {
   const preset = opts.preset ?? REGION_KEYS[0]!;
-  return `<form method="post" action="${cfg.basePath}/api/subscribe">
+  return `<form method="post" action="${cfg.basePath}/api/subscribe" data-signup>
+<input type="hidden" name="source"><input type="hidden" name="session">
 <label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
 <div class="label" id="city-label">Your city</div><div class="cities" role="radiogroup" aria-labelledby="city-label">${cityPills(preset)}</div>
 <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">${esc(CONSENT_TEXT)}</label></div>

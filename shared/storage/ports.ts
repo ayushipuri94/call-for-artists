@@ -61,9 +61,19 @@ export interface IssueLog {
   record(issue: IssueRecord): Promise<void>;
 }
 
-export type EventKind = "signup" | "click" | "unsubscribe";
+/** signup/click/unsubscribe come from the Worker; view/form_focus/submit_click from the website (features/analytics). */
+export type EventKind = "signup" | "click" | "unsubscribe" | "view" | "form_focus" | "submit_click";
+export interface EventDetail {
+  region?: string;
+  callId?: string;
+  issueId?: string;
+  status?: string;
+  page?: string;
+  source?: string;
+  session?: string;
+}
 export interface EventLog {
-  record(kind: EventKind, at: string, detail?: { region?: string; callId?: string; issueId?: string; status?: string }): Promise<void>;
+  record(kind: EventKind, at: string, detail?: EventDetail): Promise<void>;
 }
 
 export interface RunLog {

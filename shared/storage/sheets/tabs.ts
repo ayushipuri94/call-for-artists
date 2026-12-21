@@ -4,10 +4,10 @@ export const TABS = {
   calls: { name: "Calls", columns: ["id", "status", "region", "deadline", "title", "organization", "url", "city", "summary", "eligibility", "entry_fee", "is_free", "compensation", "type", "format", "mediums", "source", "found_at", "first_seen", "last_seen", "sent_in", "alt_key"] },
   rejects: { name: "Rejects", columns: ["rejected_at", "sheet_row", "reasons"] }, // + the inbox columns
   sources: { name: "Sources", columns: ["region", "kind", "name", "url", "notes"] },
-  subscribers: { name: "Subscribers", columns: ["email", "region", "status", "consent_at", "consent_ip", "form_text_version", "unsubscribe_token", "created_at"] },
+  subscribers: { name: "Subscribers", columns: ["email", "region", "status", "consent_at", "consent_ip", "form_text_version", "unsubscribe_token", "created_at", "source"] },
   sends: { name: "Sends", columns: ["issue_id", "email", "status", "at", "error"] },
   issues: { name: "Issues", columns: ["issue_id", "region", "send_date", "calls", "recipients", "call_ids"] },
-  events: { name: "Events", columns: ["at", "kind", "region", "call_id", "issue_id", "status"] },
+  events: { name: "Events", columns: ["at", "kind", "region", "call_id", "issue_id", "status", "page", "source", "session"] },
   runs: { name: "Runs", columns: ["at", "job", "result", "summary"] },
 } as const;
 

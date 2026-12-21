@@ -9,6 +9,7 @@ import { schedule } from "../../../shared/config/schedule";
 import { todayIn } from "../../../shared/dates";
 import { landingPage, messagePage, regionPage, remotePage, robots, sitemap, unsubscribeConfirmPage } from "../../../features/archive/pages";
 import { llmsTxt, placeMarkdown } from "../../../features/archive/geo";
+import { cleanSource, parseTracked } from "../../../features/analytics/events";
 import { handleSubscribe } from "../../../features/signup/handler";
 import { unsubscribe } from "../../../features/unsubscribe/handler";
 import emailBottom from "../assets/email-bottom.png";
@@ -67,6 +68,7 @@ export const ROUTES: Route[] = [
     method: "POST",
     match: exact("/api/subscribe"),
     handle: async ({ app, req, later }) => {
+      const form = await req.clone().formData().catch(() => null);
       const res = await handleSubscribe(req, {
         store: app.storage.subscribers,
         verifyHuman: app.verifyHuman,
@@ -74,8 +76,27 @@ export const ROUTES: Route[] = [
         newToken: () => crypto.randomUUID(),
         basePath: app.site.basePath,
       });
-      if (res.status < 400) later(app.storage.events.record("signup", nowIso()));
+      // Only a real signup lands on /thanks; form errors redirect back home with ?error=.
+      if ((res.headers.get("location") ?? "").endsWith("/thanks"))
+        later(
+          app.storage.events.record("signup", nowIso(), {
+            region: String(form?.get("region") ?? ""),
+            source: cleanSource(form?.get("source")),
+            session: String(form?.get("session") ?? "").slice(0, 32),
+            page: "/",
+          }),
+        );
       return res;
+    },
+  },
+  {
+    // Funnel beacons from the website (features/analytics). Always 204, so it reveals nothing.
+    method: "POST",
+    match: exact("/api/track"),
+    handle: async ({ app, req, later }) => {
+      const ev = parseTracked(await req.json().catch(() => null));
+      if (ev) later(app.storage.events.record(ev.kind, nowIso(), { page: ev.page, source: ev.source, session: ev.session }));
+      return new Response(null, { status: 204 });
     },
   },
   { method: "GET", match: exact("/unsubscribe"), handle: ({ app, url }) => html(unsubscribeConfirmPage(app.site, url.searchParams.get("token") ?? "")) },

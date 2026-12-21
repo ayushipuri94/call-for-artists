@@ -7,6 +7,7 @@ import { theme } from "../../../shared/brand/theme";
 import { PLACES, placeInfo } from "../../../shared/config/regions";
 import { esc } from "../../../shared/html";
 import { igLink } from "./components";
+import { trackerScript } from "../../analytics/events";
 import { CSS } from "./styles";
 import { jsonLd } from "../geo";
 
@@ -50,6 +51,7 @@ ${doodleBackground()}
 ${p.body}
 ${p.path === "/" || !theme.instagram ? "" : `<footer>${igLink()}</footer>`}
 </div></main>
+${p.noindex ? "" : trackerScript(`${cfg.basePath}/api/track`)}
 ${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
 }
 

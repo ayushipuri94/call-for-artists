@@ -1,6 +1,6 @@
 /** The append-only tabs: Inbox, Rejects, Sources, Sends, Issues, Events, Runs. */
 import type { SheetsClient } from "../../sheets/client";
-import type { EventKind, EventLog, Inbox, IssueLog, IssueRecord, RejectedRow, RejectLog, RunLog, SendLog, SendRecord, SourceList } from "../ports";
+import type { EventDetail, EventKind, EventLog, Inbox, IssueLog, IssueRecord, RejectedRow, RejectLog, RunLog, SendLog, SendRecord, SourceList } from "../ports";
 import { dataRange, lastColumn, TABS } from "./tabs";
 
 export class SheetInbox implements Inbox {
@@ -55,8 +55,10 @@ export class SheetIssueLog implements IssueLog {
 
 export class SheetEventLog implements EventLog {
   constructor(private readonly sheets: SheetsClient) {}
-  async record(kind: EventKind, at: string, d: { region?: string; callId?: string; issueId?: string; status?: string } = {}): Promise<void> {
-    await this.sheets.appendValues(`${TABS.events.name}!A1`, [[at, kind, d.region ?? "", d.callId ?? "", d.issueId ?? "", d.status ?? ""]]);
+  async record(kind: EventKind, at: string, d: EventDetail = {}): Promise<void> {
+    await this.sheets.appendValues(`${TABS.events.name}!A1`, [
+      [at, kind, d.region ?? "", d.callId ?? "", d.issueId ?? "", d.status ?? "", d.page ?? "", d.source ?? "", d.session ?? ""],
+    ]);
   }
 }
 
