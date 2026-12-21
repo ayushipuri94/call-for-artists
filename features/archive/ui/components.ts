@@ -63,3 +63,7 @@ export function callCard(o: Opportunity, i: number): string {
 }
 
 export const cardList = (calls: Opportunity[], offset = 0) => `<div class="cards">${calls.map((o, i) => callCard(o, i + offset)).join("")}</div>`;
+
+/** Question-and-answer list (home page FAQ). Native <details>, so it works without JavaScript. */
+export const faqList = (items: { q: string; a: string }[]) =>
+  `<section class="faq"><h2>Questions</h2>${items.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</section>`;

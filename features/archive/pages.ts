@@ -7,10 +7,10 @@ import { PLACES, placeInfo, REGIONS, REGION_KEYS, type RegionCode } from "../../
 import { esc } from "../../shared/html";
 import type { Opportunity } from "../../shared/types/opportunity";
 import { openCallsIn } from "../curate/view";
-import { cardList, errorMessage, igLink, pageTitle, signupForm, trustNote, turnstileHead } from "./ui/components";
+import { cardList, errorMessage, faqList, igLink, pageTitle, signupForm, trustNote, turnstileHead } from "./ui/components";
 import { layout, type SiteConfig } from "./ui/layout";
-import { placePageData, websiteData } from "./geo";
-import { prettyDate } from "../../shared/dates";
+import { FAQ } from "./faq";
+import { placePageData, placeSummary, websiteData } from "./geo";
 
 export type { SiteConfig } from "./ui/layout";
 export { callCard, igLink } from "./ui/components";
@@ -32,7 +32,8 @@ ${errorMessage(error)}
 <aside class="about"><h3>Where these calls come from</h3>
 <p>${esc(theme.sourcesNote)}</p>
 <p>The list gets refreshed every Sunday.</p>
-${theme.instagram ? `<p>Anything missing? Hit me up:<br>${igLink()}</p>` : ""}</aside></div></div>`,
+${theme.instagram ? `<p>Anything missing? Hit me up:<br>${igLink()}</p>` : ""}</aside></div></div>
+${faqList(FAQ)}`,
   });
 }
 
@@ -47,7 +48,7 @@ export function placePage(cfg: SiteConfig, place: RegionCode, calls: Opportunity
     path: `/${place}`,
     data: placePageData(cfg, place, open, today),
     body: `<div class="list">${pageTitle(isRemote ? "Remote and online calls" : `Open calls in ${info.label}`)}
-<p class="lede">${open.length} ${isRemote ? "calls you can apply to from anywhere" : `calls in ${esc(info.long)}`}. Updated every Monday, last on <time datetime="${today}">${prettyDate(today)}</time>.</p>
+<p class="lede">${esc(placeSummary(place, open, today))} Updated every week.</p>
 ${open.length ? cardList(open) : "<p>Nothing open right now. Check back Monday.</p>"}
 <a class="back" href="${cfg.basePath}/">← Get these every Monday</a></div>`,
   });

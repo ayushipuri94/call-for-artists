@@ -65,6 +65,14 @@ form{max-width:460px}
 .about p{font-size:15px;margin:0 0 14px}.about .small{font-size:14px;color:${c.soft}}
 @media (max-width:760px){.join{grid-template-columns:1fr}.about{border-left:0;border-top:2px dashed #d9d0c3;padding:18px 0 0;margin-top:24px}}
 .list .lede{max-width:68ch}
+.faq{border-top:2px dashed #d9d0c3;margin-top:30px;padding-top:18px}
+.faq h2{font:700 30px/1.1 ${f.hand};margin:0 0 6px}
+.faq details{border-bottom:1px dashed #e4ddd2;padding:9px 0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";display:inline-block;width:1.2em;font-weight:800}
+.faq details[open] summary::before{content:"\u2013"}
+.faq p{margin:6px 0 2px 1.2em;font-size:15px;max-width:68ch}
 .when{display:inline-block;font-size:12px;font-weight:700;background:${c.sun};border-radius:999px;padding:2px 10px}
 .card h3{margin:0 0 2px;font-size:18px;line-height:1.3}
 .card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}

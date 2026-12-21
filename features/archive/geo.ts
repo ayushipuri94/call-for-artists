@@ -10,6 +10,7 @@ import { PLACES, placeInfo, REGIONS, REGION_KEYS, type RegionCode } from "../../
 import { prettyDate } from "../../shared/dates";
 import type { Opportunity } from "../../shared/types/opportunity";
 import { callView, openCallsIn } from "../curate/view";
+import { FAQ } from "./faq";
 import type { SiteConfig } from "./ui/layout";
 
 const cityNames = REGION_KEYS.map((r) => REGIONS[r].label).join(" and ");
@@ -22,6 +23,9 @@ export const jsonLd = (data: object) => `<script type="application/ld+json">${JS
 const publisher = () => ({
   "@type": "Person",
   name: "Ayushi",
+  alternateName: theme.brandName,
+  jobTitle: "Artist",
+  homeLocation: { "@type": "Place", name: "Seattle, WA" },
   ...(theme.instagram ? { sameAs: [`https://www.instagram.com/${theme.instagram}/`] } : {}),
 });
 
@@ -29,6 +33,19 @@ const publisher = () => ({
 export function websiteData(cfg: SiteConfig) {
   return {
     "@context": "https://schema.org",
+    "@graph": [websiteNode(cfg), faqNode()],
+  };
+}
+
+function faqNode() {
+  return {
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+}
+
+function websiteNode(cfg: SiteConfig) {
+  return {
     "@type": "WebSite",
     name: theme.productName,
     url: `${cfg.siteUrl}/`,
@@ -36,6 +53,20 @@ export function websiteData(cfg: SiteConfig) {
     inLanguage: "en",
     publisher: publisher(),
   };
+}
+
+/**
+ * One plain sentence that sums up a list, e.g. "As of Mon, Dec 21, there are 23 open calls in Seattle;
+ * 8 are free to enter. Next deadline: Thu, Dec 31." Shown on the page and in the markdown copy, so
+ * AI answers can quote it as is.
+ */
+export function placeSummary(place: RegionCode, open: Opportunity[], today: string): string {
+  const where = place === "remote" ? "you can apply to from anywhere" : `in ${placeInfo(place).long}`;
+  if (!open.length) return `As of ${prettyDate(today)}, there are no open calls ${where}. Check back Monday.`;
+  const free = open.filter((o) => o.isFree).length;
+  const n = open.length === 1 ? "is 1 open call" : `are ${open.length} open calls`;
+  const freeText = free ? `; ${free === open.length ? "all" : free} ${free === 1 && open.length > 1 ? "is" : "are"} free to enter` : "";
+  return `As of ${prettyDate(today)}, there ${n} ${where}${freeText}. Next deadline: ${prettyDate(open[0]!.deadline)}.`;
 }
 
 /** A city or Remote page: the page, its breadcrumb, and every open call as a list item. */
@@ -93,7 +124,6 @@ export function placePageData(cfg: SiteConfig, place: RegionCode, open: Opportun
 /** A plain markdown copy of one list, for AI engines and anyone who wants text. */
 export function placeMarkdown(cfg: SiteConfig, place: RegionCode, calls: Opportunity[], today: string): string {
   const open = openCallsIn(calls, place, today);
-  const where = place === "remote" ? "that you can apply to from anywhere" : `in ${placeInfo(place).long}`;
   const items = open.map((o) => {
     const v = callView(o);
     const facts = [
@@ -108,7 +138,7 @@ export function placeMarkdown(cfg: SiteConfig, place: RegionCode, calls: Opportu
   });
   return `# ${placeTitle(place)}
 
-> ${open.length} open calls for visual artists ${where}, soonest deadline first. Hand-picked by Ayushi (Ayushi Draws a Blank), updated every Monday. Last updated ${today}.
+> ${placeSummary(place, open, today)} Soonest deadline first. Hand-picked by Ayushi, an artist in Seattle (${theme.brandName}), updated every week. Last updated ${today}.
 
 Web page: ${cfg.siteUrl}/${place}
 Free weekly email: ${cfg.siteUrl}/
@@ -132,6 +162,10 @@ Each list shows only calls that are still open, soonest deadline first, with the
 ## Lists
 
 ${lists.join("\n")}
+
+## Questions
+
+${FAQ.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
 
 ## About
 

@@ -92,3 +92,19 @@ describe("GEO", async () => {
     expect(llmsTxt(geoCfg, [call], "2026-12-21")).toContain("(https://x.test/calls/seattle.md): 1 open now");
   });
 });
+
+describe("GEO summary and FAQ", async () => {
+  const { placeSummary, websiteData } = await import("./geo");
+  const o = (isFree: boolean, deadline: string) => ({ isFree, deadline }) as any;
+  it("sums up a list in one quotable sentence", () => {
+    expect(placeSummary("seattle", [o(true, "2026-12-31"), o(false, "2027-01-08")], "2026-12-21")).toMatch(
+      /^As of Mon, Dec 21, there are 2 open calls in Seattle.*; 1 is free to enter\. Next deadline: Thu, Dec 31\.$/,
+    );
+    expect(placeSummary("remote", [], "2026-12-21")).toBe("As of Mon, Dec 21, there are no open calls you can apply to from anywhere. Check back Monday.");
+  });
+  it("shows the FAQ on home and describes it for AI", () => {
+    const home = landingPage({ siteUrl: "https://x.test", basePath: "", turnstileSiteKey: "" });
+    expect(home).toContain("<summary>What is a call for artists?</summary>");
+    expect(JSON.stringify(websiteData({ siteUrl: "https://x.test", basePath: "", turnstileSiteKey: "" }))).toContain('"FAQPage"');
+  });
+});
