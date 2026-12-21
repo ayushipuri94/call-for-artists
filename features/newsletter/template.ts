@@ -33,7 +33,7 @@ export interface TemplateInput {
 export const clickUrl = (siteUrl: string, callId: string, issueId: string) =>
   `${siteUrl}/go/${callId}?i=${encodeURIComponent(issueId)}`;
 
-const { colors: c, fonts: f } = theme;
+const { colors: c, fonts: f, emailWidth: W } = theme;
 
 /** A card with a 2px ink border and a coloured offset edge (the wrapper cell is the "shadow"). */
 function card(o: Opportunity, i: number, t: TemplateInput): string {
@@ -71,12 +71,11 @@ export function renderIssueEmail(t: TemplateInput): EmailParts {
 <body style="margin:0;padding:0;background:${c.paper}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.paper}"><tr><td align="center" style="padding:16px 12px 28px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-    <tr><td><img src="${esc(assets)}/email-top.png" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:${W}px">
+    <tr><td><img src="${esc(assets)}/email-top.png" width="${W}" alt="" style="display:block;width:100%;max-width:${W}px;height:auto;border:0"></td></tr>
     <tr><td style="background:${c.ink};border-radius:24px;padding:0 6px 6px 0">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:2px solid ${c.ink};border-radius:22px"><tr><td style="padding:26px 24px 10px">
-        <div style="font:14px ${f.body};color:${c.soft}">${esc(theme.brandName)}</div>
-        <div style="font:bold 44px/1.05 ${f.hand};color:${c.ink};margin:8px 0 6px">${esc(theme.productName)}</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:2px solid ${c.ink};border-radius:22px"><tr><td style="padding:28px 26px 12px">
+        <div style="font:bold 44px/1.05 ${f.hand};color:${c.ink};margin:0 0 6px">${esc(theme.productName)}</div>
         <div style="width:150px;height:5px;background:${c.coral};border-radius:5px;margin:0 0 16px"></div>
         <div style="font:17px/1.5 ${f.body};color:${c.ink};margin:0 0 20px">This week's ${n} open calls for ${esc(label)} artists. Free-to-enter first, then soonest deadline.</div>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${t.picks.map((o, i) => card(o, i, t)).join("")}</table>
@@ -85,8 +84,9 @@ export function renderIssueEmail(t: TemplateInput): EmailParts {
         </td></tr></table>
       </td></tr></table>
     </td></tr>
-    <tr><td><img src="${esc(assets)}/email-bottom.png" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
+    <tr><td><img src="${esc(assets)}/email-bottom.png" width="${W}" alt="" style="display:block;width:100%;max-width:${W}px;height:auto;border:0"></td></tr>
     <tr><td style="padding:4px 8px;font:12px/1.6 ${f.body};color:${c.soft}">
+      ${esc(theme.productName)} by ${esc(theme.brandName)}.<br>
       You're getting this because you signed up at ${esc(t.siteUrl)}. Always check details and deadlines on the organizer's page before applying.<br>
       <a href="${esc(t.unsubscribeUrl)}" style="color:${c.soft}">Unsubscribe</a> &nbsp;·&nbsp; ${esc(t.mailingAddress)}
     </td></tr>

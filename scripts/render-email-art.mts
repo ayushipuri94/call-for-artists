@@ -11,7 +11,9 @@ import { theme } from "../shared/brand/theme.ts";
 
 const out = new URL("../apps/worker/assets/", import.meta.url).pathname;
 const tmp = mkdtempSync(join(tmpdir(), "art-"));
-const W = 600;
+const W = theme.emailWidth;
+/** Doodle x positions below are laid out for a 600px strip; spread them across the real width. */
+const X = W / 600;
 
 type P = [string, number, number, number, number]; // name, x px, y px, size, rotation
 const strips: Record<string, { h: number; items: P[] }> = {
@@ -23,7 +25,7 @@ const chrome = ["google-chrome", "chromium", "chromium-browser"].find((b) => { t
 if (!chrome) throw new Error("Needs Google Chrome or Chromium to render the PNGs.");
 
 for (const [name, s] of Object.entries(strips)) {
-  const svgs = s.items.map(([n, x, y, size, r]) => doodleSvg(n, { style: `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;transform:rotate(${r}deg);overflow:visible` })).join("");
+  const svgs = s.items.map(([n, x, y, size, r]) => doodleSvg(n, { style: `position:absolute;left:${x * X - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;transform:rotate(${r}deg);overflow:visible` })).join("");
   const html = `<!DOCTYPE html><html><body style="margin:0;background:${theme.colors.paper}"><div style="position:relative;width:${W}px;height:${s.h}px;overflow:hidden">${WOBBLE_DEFS}${svgs}</div></body></html>`;
   const file = join(tmp, `${name}.html`);
   writeFileSync(file, html);

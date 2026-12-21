@@ -3,6 +3,8 @@
  * so changing a colour or font here changes it everywhere.
  */
 export const theme = {
+  /** Newsletter width on desktop, in px. Phones shrink it to fit. The doodle strips are drawn at this width (pnpm render:email-art). */
+  emailWidth: 760,
   colors: {
     paper: "#fbf8f3", // page background behind the doodles
     panel: "#ffffff",
