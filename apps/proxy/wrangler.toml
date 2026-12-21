@@ -1,4 +1,4 @@
-name = "art-calls-front-door"
+name = "hello-world-dry-tooth-b7bb" # name it got on Cloudflare
 main = "worker.js"
 compatibility_date = "2026-12-01"
 routes = [{ pattern = "ayushidrawsablank.com", custom_domain = true }]
