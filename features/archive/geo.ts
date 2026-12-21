@@ -167,7 +167,7 @@ export function llmsTxt(cfg: SiteConfig, calls: Opportunity[], today: string): s
   });
   return `# ${theme.productName}
 
-> Open calls for visual artists in ${cityNames}, plus remote and online calls: exhibitions, grants, residencies, public art, group shows and art walks. Hand-picked by Ayushi, an artist (Ayushi Draws a Blank). Refreshed every week and sent as a free email every Monday. Last updated ${today}.
+> Open calls for visual artists in ${cityNames}, plus remote and online calls: exhibitions, grants, residencies, public art, group shows and art walks. Hand-picked by Ayushi, an artist (AyushiDrawsABlank). Refreshed every week and sent as a free email every Monday. Last updated ${today}.
 
 Each list shows only calls that are still open, soonest deadline first, with the organizer, deadline, what art it accepts, entry fee and a link to the official call.
 

@@ -1,5 +1,5 @@
 /**
- * The Ayushi Draws a Blank look, in one place. Website pages and the newsletter both read from here,
+ * The AyushiDrawsABlank look, in one place. Website pages and the newsletter both read from here,
  * so changing a colour or font here changes it everywhere.
  */
 export const theme = {
@@ -23,7 +23,7 @@ export const theme = {
     body: "Nunito, 'Helvetica Neue', Arial, sans-serif",
     googleHref: "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap",
   },
-  brandName: "Ayushi Draws a Blank",
+  brandName: "AyushiDrawsABlank",
   /** Shown under the signup form and in every footer. TODO: confirm the handle. */
   instagram: "ayushidrawsablank",
   /** Where the calls come from, shown beside the signup form on the home page. */

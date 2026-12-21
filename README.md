@@ -1,6 +1,6 @@
 # Art Calls in your city!
 
-A weekly email of open calls for artists near you, by Ayushi Draws a Blank.
+A weekly email of open calls for artists near you, by AyushiDrawsABlank.
 Launching for Seattle and Vancouver.
 
 **Design doc:** https://claude.ai/artifact/No2gNeZwgPmcTXXJMmHZSd  
