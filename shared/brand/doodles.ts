@@ -51,24 +51,43 @@ export const DOODLES: Record<string, Doodle> = {
 /** [doodle, left %, top %, size px, rotation deg, hide on phones] */
 export type Placement = [name: keyof typeof DOODLES & string, x: number, y: number, size: number, rot: number, far?: boolean];
 
-/** The page-edge scatter used behind every page. */
-export const SCATTER: Placement[] = [
-  // left edge (kept outside the panel, which spans roughly 14%-86% on laptops)
-  ["brush", 6, 7, 104, -14], ["drop", 3, 22, 50, 0, true], ["sparkle", 12, 19, 50, 0], ["palette", 7, 36, 112, 8, true],
-  ["circle", 12, 48, 46, 0, true], ["tube", 4, 52, 62, -12, true], ["squiggle", 9, 61, 92, -6, true], ["smiley", 5, 71, 68, -8],
-  ["envelope", 12, 77, 58, -10, true], ["bulb", 3, 85, 60, 8, true], ["heart", 11, 89, 66, 12],
-  // right edge
-  ["spiral", 88, 6, 66, 0], ["sun", 96, 4, 70, 0], ["cloud", 91, 19, 96, 6, true], ["smiley", 87, 30, 48, 10, true],
-  ["mug", 97, 32, 64, 6, true], ["eye", 91, 43, 100, -8, true], ["sparkle", 97, 52, 42, 20], ["rainbow", 88, 56, 74, 0],
-  ["pencil", 94, 65, 90, 20, true], ["loops", 88, 74, 80, 8, true], ["leaf", 97, 79, 58, 30, true], ["flower", 90, 86, 100, -6],
-  ["drop", 97, 93, 42, 0, true],
-  // top edge (above the folder tabs)
-  ["star", 20, 4, 66, 10, true], ["triangle", 31, 3, 36, -10, true], ["asterisk", 41, 4, 38, 0, true], ["sparkle", 52, 2, 32, 0, true],
-  ["frame", 66, 3, 74, -10, true], ["dots", 77, 4, 50, 0, true],
-  // bottom edge
-  ["scribble", 3, 97, 86, 6, true], ["dots", 22, 95, 60, 0, true], ["heart", 31, 97, 38, -6, true], ["zigzag", 42, 96, 76, -4, true],
-  ["squiggle", 57, 97, 66, 4, true], ["moon", 69, 94, 62, 18, true], ["envelope", 79, 96, 52, 8, true], ["asterisk", 88, 96, 34, 20],
-];
+/** Small seeded random generator, so the doodles land in the same spots on every page load. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Sprinkle doodles over the whole page: one per cell of a grid, nudged randomly inside its cell,
+ * with a random doodle, size and tilt. The panel sits on top and covers the middle; everything
+ * around it (wide screens included) stays filled. Every other doodle is hidden on phones.
+ */
+export function sprinkle(cols = 11, rows = 8, seed = 7): Placement[] {
+  const rand = seeded(seed);
+  const names = Object.keys(DOODLES);
+  const out: Placement[] = [];
+  let last = "";
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      let name = names[Math.floor(rand() * names.length)]!;
+      if (name === last) name = names[(names.indexOf(name) + 3) % names.length]!;
+      last = name;
+      const x = ((c + 0.2 + rand() * 0.6) / cols) * 100;
+      const y = ((r + 0.2 + rand() * 0.6) / rows) * 100;
+      const size = Math.round(40 + rand() * 46);
+      const rot = Math.round(rand() * 40 - 20);
+      out.push([name, +x.toFixed(1), +y.toFixed(1), size, rot, (r + c) % 2 === 1]);
+    }
+  }
+  return out;
+}
+
+/** The doodle wallpaper used behind every page. */
+export const SCATTER: Placement[] = sprinkle();
 
 /** One doodle as an <svg>. `style` positions it; `cls` adds classes. */
 export function doodleSvg(name: string, opts: { style?: string; cls?: string; strokeWidth?: number } = {}): string {

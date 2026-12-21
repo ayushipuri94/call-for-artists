@@ -85,6 +85,16 @@ button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 ${c.coral}}
 .card .side .meta{margin:0}
 @media (max-width:720px){.card{grid-template-columns:1fr}.card .side{border:0;border-top:2px dashed #e4ddd2;padding:10px 0 0;margin-top:8px}}
 form{max-width:460px}
+.label{font-weight:600;font-size:15px;margin:14px 0 6px}
+.cities{display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:inline-block;margin:0}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill span{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border:2px solid ${c.ink};border-radius:999px;font-weight:700;cursor:pointer;background:#fff;box-shadow:3px 3px 0 var(--tint);transition:transform .12s}
+.pill span:hover{transform:translateY(-2px)}
+.pill input:checked+span{background:${c.ink};color:#fff}
+.pill input:focus-visible+span{outline:3px solid ${c.sky};outline-offset:2px}
+.hero{text-align:center}.hero .under{margin:0 auto 14px}.hero .lede{max-width:52ch;margin-left:auto;margin-right:auto}
+.hero form{margin:0 auto;text-align:left}.hero button{width:100%}.hero .trust{text-align:center}
 .list .lede{max-width:68ch}
 .when{display:inline-block;font-size:12px;font-weight:700;background:${c.sun};border-radius:999px;padding:2px 10px}
 .card h3{margin:0 0 2px;font-size:18px;line-height:1.3}
@@ -111,7 +121,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 ${doodleBackground()}
 <main class="${p.width ?? "form"}" style="max-width:${WIDTH[p.width ?? "form"]}">${nav(cfg, p.path)}<div class="panel">
 ${p.body}
-<footer>${p.path === "/" ? "" : `${igLink()}<br>`}Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
+<footer${p.path === "/" ? ' style="text-align:center"' : ""}>${p.path === "/" ? "" : `${igLink()}<br>`}Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
 </div></main>
 ${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
 }
@@ -138,12 +148,17 @@ const ERRORS: Record<string, string> = {
   "bot-check-failed": "The \"are you human\" check didn't go through. Please try again.",
 };
 
-export function signupForm(cfg: SiteConfig, preset?: Region): string {
+/** Signup form. City is a row of pill buttons (styled like the tabs), not a native dropdown. */
+export function signupForm(cfg: SiteConfig, preset: Region = "seattle"): string {
+  const pills = (Object.keys(REGION_META) as Region[])
+    .map(
+      (r, i) =>
+        `<label class="pill"><input type="radio" name="region" value="${r}"${r === preset ? " checked" : ""} required><span style="--tint:${[c.mint, c.lilac, c.sun, c.sky][i % 4]}">${REGION_META[r].label}</span></label>`,
+    )
+    .join("");
   return `<form method="post" action="${cfg.basePath}/api/subscribe">
 <label for="email">Your email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
-<label for="region">Your city</label><select id="region" name="region" required>
-${(Object.keys(REGION_META) as Region[]).map((r) => `<option value="${r}"${r === preset ? " selected" : ""}>${REGION_META[r].label}</option>`).join("")}
-</select>
+<div class="label" id="city-label">Your city</div><div class="cities" role="radiogroup" aria-labelledby="city-label">${pills}</div>
 <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">${esc(CONSENT_TEXT)}</label></div>
 ${cfg.staticNotice ? "" : `<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>`}
 <button type="submit">Send me the weekly calls</button>
@@ -166,10 +181,10 @@ export function landingPage(cfg: SiteConfig, _counts: Record<Region, number>, er
     description: "The best open calls for visual artists in Seattle and Vancouver: exhibitions, grants, residencies, public art, group events and art walks. Free weekly email.",
     path: "/",
     head: turnstile(cfg),
-    body: `${title(theme.productName)}
-<p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Be a part of your local art community.</p>
+    body: `<div class="hero">${title(theme.productName)}
+<p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Stay up to date with what's happening in your local art community!</p>
 ${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
-${signupForm(cfg)}`,
+${signupForm(cfg)}</div>`,
   });
 }
 
