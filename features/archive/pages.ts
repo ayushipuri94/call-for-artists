@@ -63,7 +63,7 @@ nav.tabs a[aria-current=page]{background:#fff;padding-bottom:10px;transform:none
 @media (max-width:760px){.split{grid-template-columns:1fr;gap:6px}nav.tabs{padding-left:10px}nav.tabs a{padding:8px 13px 7px;font-size:14px}}
 .back{display:inline-block;font-size:15px;font-weight:700;text-decoration:none;margin:18px 0 0}
 .back:hover{text-decoration:underline}
-h1{font:700 52px/1 ${f.hand};margin:12px 0 4px}
+h1{font:700 52px/1 ${f.hand};margin:2px 0 4px}
 .under{display:block;width:210px;height:16px;margin:0 0 14px}
 h2{font:700 32px/1.1 ${f.hand};margin:30px 0 12px}
 .lede{font-size:17px;margin:0 0 20px}
@@ -84,7 +84,7 @@ button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 ${c.coral}}
 .card .side{border-left:2px dashed #e4ddd2;padding-left:20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .card .side .meta{margin:0}
 @media (max-width:720px){.card{grid-template-columns:1fr}.card .side{border:0;border-top:2px dashed #e4ddd2;padding:10px 0 0;margin-top:8px}}
-.list form{max-width:460px}
+form{max-width:460px}
 .list .lede{max-width:68ch}
 .when{display:inline-block;font-size:12px;font-weight:700;background:${c.sun};border-radius:999px;padding:2px 10px}
 .card h3{margin:0 0 2px;font-size:18px;line-height:1.3}
@@ -110,7 +110,6 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 <style>${CSS}</style>${p.head ?? ""}</head><body>
 ${doodleBackground()}
 <main class="${p.width ?? "form"}" style="max-width:${WIDTH[p.width ?? "form"]}">${nav(cfg, p.path)}<div class="panel">
-<a class="brand" href="${cfg.basePath}/">${esc(theme.brandName)}</a>
 ${p.body}
 <footer>${p.path === "/" ? "" : `${igLink()}<br>`}Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
 </div></main>
