@@ -28,13 +28,16 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const { colors: c, fonts: f } = theme;
 
 /**
- * Every page uses the same panel width, so switching tabs only changes the height (no jumping).
- * It leaves a band of doodles on both sides on laptops; phones get the full width.
+ * Home and message pages stay narrow so the doodles show all around; city pages are wider for
+ * the list. Switching tabs morphs the panel smoothly (cross-page view transitions) instead of jumping.
  */
-const PANEL_WIDTH = "min(860px, 86vw)";
+const WIDTH = { form: "520px", narrow: "460px", list: "min(860px, 86vw)" } as const;
 
 const CSS = `
 :root{color-scheme:light}
+@view-transition{navigation:auto}
+.panel{view-transition-name:panel}nav.tabs{view-transition-name:tabs}h1{view-transition-name:title}
+::view-transition-group(*){animation-duration:.35s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:${c.paper};color:${c.ink};font:17px/1.55 ${f.body};overflow-x:clip;min-height:100vh}
 a{color:${c.ink}}
@@ -106,7 +109,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="${f.googleHref}">
 <style>${CSS}</style>${p.head ?? ""}</head><body>
 ${doodleBackground()}
-<main class="${p.width ?? "form"}" style="max-width:${PANEL_WIDTH}">${nav(cfg, p.path)}<div class="panel">
+<main class="${p.width ?? "form"}" style="max-width:${WIDTH[p.width ?? "form"]}">${nav(cfg, p.path)}<div class="panel">
 <a class="brand" href="${cfg.basePath}/">${esc(theme.brandName)}</a>
 ${p.body}
 <footer>${p.path === "/" ? "" : `${igLink()}<br>`}Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
@@ -157,27 +160,17 @@ const turnstile = (cfg: SiteConfig) => (cfg.staticNotice ? "" : TURNSTILE_TAG);
 
 const title = (text: string) => `<h1>${esc(text)}</h1>${UNDERLINE}`;
 
-/** Home: signup on the left, the calls closing soonest on the right (stacks on phones). */
-export function landingPage(cfg: SiteConfig, counts: Record<Region, number>, error?: string, closingSoon: Opportunity[] = []): string {
-  const soon = closingSoon
-    .slice(0, 5)
-    .map(
-      (o) => `<div class="mini"><a href="${esc(o.url)}" rel="nofollow noopener">${esc(o.title)}</a><div>Deadline ${esc(prettyDate(o.deadline))} · ${esc(o.city ?? (o.region === "remote" ? "Remote" : REGION_META[o.region as Region]?.label ?? ""))}</div></div>`,
-    )
-    .join("");
+/** Home: title, a line about it, and the signup form. City lists live behind the tabs. */
+export function landingPage(cfg: SiteConfig, _counts: Record<Region, number>, error?: string, _closingSoon: Opportunity[] = []): string {
   return layout(cfg, {
     title: "Art Calls in your city! Weekly open calls for artists in Seattle and Vancouver",
     description: "The best open calls for visual artists in Seattle and Vancouver: exhibitions, grants, residencies, public art, group events and art walks. Free weekly email.",
     path: "/",
     head: turnstile(cfg),
-    body: `<div class="split"><div>${title(theme.productName)}
-<p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Be a part of your local art community, with one short email every Monday.</p>
+    body: `${title(theme.productName)}
+<p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Be a part of your local art community.</p>
 ${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
-${signupForm(cfg)}</div>
-<aside class="soon"><h2>Closing soon</h2>${soon || "<p>New calls land every Monday.</p>"}
-<div class="chips" style="margin-top:16px">${(Object.keys(REGION_META) as Region[])
-      .map((r, i) => `<a href="${cfg.basePath}/${r}" style="box-shadow:3px 3px 0 ${accent(i)}">All ${REGION_META[r].label} <span>${counts[r]}</span></a>`)
-      .join("")}</div></aside></div>`,
+${signupForm(cfg)}`,
   });
 }
 
