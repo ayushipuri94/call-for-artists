@@ -2,6 +2,7 @@
  * How a call is described to readers. The website card, the email card and the plain-text email
  * all use this, so wording ("Free to enter", "Deadline Fri, Jan 15", "Org · City") stays identical.
  */
+import { CATEGORIES, MIN_CALLS, inCategory, type Category } from "../../shared/config/categories";
 import { regionLabel, type RegionCode } from "../../shared/config/regions";
 import { prettyDate } from "../../shared/dates";
 import type { Opportunity } from "../../shared/types/opportunity";
@@ -50,4 +51,16 @@ export function openCallsIn(calls: Opportunity[], place: RegionCode, today: stri
   return calls
     .filter((c) => c.status === "open" && c.deadline >= today && c.region === place)
     .sort((a, b) => a.deadline.localeCompare(b.deadline));
+}
+
+/** Open calls in a place that belong to one browse-by category (see shared/config/categories). */
+export function openCallsInCategory(calls: Opportunity[], place: RegionCode, c: Category, today: string): Opportunity[] {
+  return openCallsIn(calls, place, today).filter((o) => inCategory(c, o));
+}
+
+/** The browse-by pages a place has right now: only categories with at least MIN_CALLS open calls. */
+export function liveCategories(calls: Opportunity[], place: RegionCode, today: string): { category: Category; count: number }[] {
+  return CATEGORIES.map((category) => ({ category, count: openCallsInCategory(calls, place, category, today).length })).filter(
+    (x) => x.count >= MIN_CALLS,
+  );
 }

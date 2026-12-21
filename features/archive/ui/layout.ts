@@ -62,6 +62,6 @@ function tabs(cfg: SiteConfig, path: string): string {
     ...PLACES.map((p) => ({ href: `/${p}`, label: placeInfo(p).label, tint: theme.colors[placeInfo(p).tint] })),
   ];
   return `<nav class="tabs" aria-label="Pages">${links
-    .map((l) => `<a href="${cfg.basePath}${l.href}"${l.href === path ? ' aria-current="page"' : ` style="background:${l.tint}"`}>${esc(l.label)}</a>`)
+    .map((l) => `<a href="${cfg.basePath}${l.href}"${l.href === path || (l.href !== "/" && path.startsWith(`${l.href}/`)) ? ' aria-current="page"' : ` style="background:${l.tint}"`}>${esc(l.label)}</a>`)
     .join("")}</nav>`;
 }

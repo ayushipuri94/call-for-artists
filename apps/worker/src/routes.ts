@@ -7,7 +7,7 @@ import { FAVICON_SVG } from "../../../shared/brand/icon";
 import { PLACES, isRegion } from "../../../shared/config/regions";
 import { schedule } from "../../../shared/config/schedule";
 import { todayIn } from "../../../shared/dates";
-import { landingPage, messagePage, regionPage, remotePage, robots, sitemap, unsubscribeConfirmPage } from "../../../features/archive/pages";
+import { categoryPage, landingPage, messagePage, regionPage, remotePage, robots, sitemap, unsubscribeConfirmPage } from "../../../features/archive/pages";
 import { llmsTxt, placeMarkdown } from "../../../features/archive/geo";
 import { cleanSource, parseTracked } from "../../../features/analytics/events";
 import { handleSubscribe } from "../../../features/signup/handler";
@@ -128,7 +128,24 @@ export const ROUTES: Route[] = [
     handle: ({ app, param }) => (ASSETS[param] ? asset(ASSETS[param]!, "image/png") : notFound(app)),
   },
   { method: "GET", match: exact("/favicon.svg"), handle: () => asset(FAVICON_SVG, "image/svg+xml") },
-  { method: "GET", match: exact("/sitemap.xml"), handle: ({ app }) => new Response(sitemap(app.site, today()), { headers: { "content-type": "application/xml" } }) },
+  {
+    method: "GET",
+    match: exact("/sitemap.xml"),
+    handle: async ({ app }) => new Response(sitemap(app.site, today(), await app.storage.calls.all()), { headers: { "content-type": "application/xml" } }),
+  },
+  {
+    // Browse-by pages, e.g. /seattle/grants. 404 when the category has too few open calls.
+    method: "GET",
+    match: (path) => {
+      const [, place, slug, extra] = path.split("/");
+      return place && slug && extra === undefined && (PLACES as readonly string[]).includes(place) ? `${place}/${slug}` : null;
+    },
+    handle: async ({ app, param }) => {
+      const [place, slug] = param.split("/") as [(typeof PLACES)[number], string];
+      const page = categoryPage(app.site, place, slug, await app.storage.calls.all(), today());
+      return page ? html(page, 200, 600) : notFound(app);
+    },
+  },
   // GEO: plain-text copies for AI answer engines (see features/archive/geo.ts).
   { method: "GET", match: exact("/llms.txt"), handle: async ({ app }) => text(llmsTxt(app.site, await app.storage.calls.all(), today())) },
   {

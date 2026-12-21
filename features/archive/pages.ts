@@ -6,7 +6,8 @@ import { theme } from "../../shared/brand/theme";
 import { PLACES, placeInfo, REGIONS, REGION_KEYS, type RegionCode } from "../../shared/config/regions";
 import { esc } from "../../shared/html";
 import type { Opportunity } from "../../shared/types/opportunity";
-import { openCallsIn } from "../curate/view";
+import { liveCategories, openCallsIn, openCallsInCategory } from "../curate/view";
+import { categoryBySlug, MIN_CALLS } from "../../shared/config/categories";
 import { cardList, errorMessage, faqList, igLink, pageTitle, signupForm, trustNote, turnstileHead } from "./ui/components";
 import { layout, type SiteConfig } from "./ui/layout";
 import { FAQ } from "./faq";
@@ -51,7 +52,47 @@ export function placePage(cfg: SiteConfig, place: RegionCode, calls: Opportunity
     data: placePageData(cfg, place, open, today),
     body: `<div class="list">${pageTitle(isRemote ? "Remote and online calls" : `Open calls in ${info.label}`)}
 <p class="lede">${esc(placeSummary(place, open, today))} Updated every week.</p>
+${browseLinks(cfg, place, calls, today)}
 ${open.length ? cardList(open) : "<p>Nothing open right now. Check back Monday.</p>"}
+<a class="back" href="${cfg.basePath}/">← Get these every Monday</a></div>`,
+  });
+}
+
+/** "Browse: Exhibition calls (10) · Art grants (3)": links to the place's browse-by pages that exist right now. */
+function browseLinks(cfg: SiteConfig, place: RegionCode, calls: Opportunity[], today: string, current?: string): string {
+  const live = liveCategories(calls, place, today);
+  if (!live.length) return "";
+  const links = live.map(({ category, count }) =>
+    category.slug === current
+      ? `<span class="chip on" aria-current="page">${esc(category.heading)} (${count})</span>`
+      : `<a class="chip" href="${cfg.basePath}/${place}/${category.slug}">${esc(category.heading)} (${count})</a>`,
+  );
+  const all = current ? `<a class="chip" href="${cfg.basePath}/${place}">All calls</a>` : "";
+  return `<nav class="browse" aria-label="Browse by type">${all}${links.join("")}</nav>`;
+}
+
+/**
+ * A browse-by page, e.g. "Art grants in Seattle". Returns null when the category doesn't exist or has
+ * fewer than MIN_CALLS open calls, so the route can answer 404 instead of serving a thin page.
+ */
+export function categoryPage(cfg: SiteConfig, place: RegionCode, slug: string, calls: Opportunity[], today: string): string | null {
+  const category = categoryBySlug(slug);
+  if (!category) return null;
+  const open = openCallsInCategory(calls, place, category, today);
+  if (open.length < MIN_CALLS) return null;
+  const info = placeInfo(place);
+  const where = place === "remote" ? "(remote and online)" : `in ${info.label}`;
+  const name = `${category.heading} ${where}`;
+  const free = open.filter((o) => o.isFree).length;
+  return layout(cfg, {
+    title: `${name}: ${open.length} open now (${monthYear(today)})`,
+    description: `${open.length} open ${category.about} ${place === "remote" ? "you can apply to from anywhere" : `in ${info.long}`}, soonest deadline first. Updated every week.`,
+    path: `/${place}/${slug}`,
+    data: placePageData(cfg, place, open, today, { slug, name }),
+    body: `<div class="list">${pageTitle(name)}
+<p class="lede">${esc(`${open.length} open ${category.about} ${place === "remote" ? "you can apply to from anywhere" : `in ${info.long}`}${free ? `; ${free} free to enter` : ""}.`)} Updated every week.</p>
+${browseLinks(cfg, place, calls, today, slug)}
+${cardList(open)}
 <a class="back" href="${cfg.basePath}/">← Get these every Monday</a></div>`,
   });
 }
@@ -73,8 +114,9 @@ export function unsubscribeConfirmPage(cfg: SiteConfig, token: string): string {
   );
 }
 
-export function sitemap(cfg: SiteConfig, today: string): string {
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...PLACES.map((p) => `/${p}`)]
+export function sitemap(cfg: SiteConfig, today: string, calls: Opportunity[] = []): string {
+  const browse = PLACES.flatMap((p) => liveCategories(calls, p, today).map(({ category }) => `/${p}/${category.slug}`));
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...PLACES.map((p) => `/${p}`), ...browse]
     .map((u) => `<url><loc>${cfg.siteUrl}${u}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`)
     .join("")}</urlset>`;
 }

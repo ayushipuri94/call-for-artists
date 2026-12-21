@@ -9,7 +9,7 @@ import { theme } from "../../shared/brand/theme";
 import { PLACES, placeInfo, REGIONS, REGION_KEYS, type RegionCode } from "../../shared/config/regions";
 import { prettyDate } from "../../shared/dates";
 import type { Opportunity } from "../../shared/types/opportunity";
-import { callView, openCallsIn } from "../curate/view";
+import { callView, liveCategories, openCallsIn } from "../curate/view";
 import { FAQ } from "./faq";
 import type { SiteConfig } from "./ui/layout";
 
@@ -70,8 +70,16 @@ export function placeSummary(place: RegionCode, open: Opportunity[], today: stri
 }
 
 /** A city or Remote page: the page, its breadcrumb, and every open call as a list item. */
-export function placePageData(cfg: SiteConfig, place: RegionCode, open: Opportunity[], today: string) {
-  const url = `${cfg.siteUrl}/${place}`;
+export function placePageData(
+  cfg: SiteConfig,
+  place: RegionCode,
+  open: Opportunity[],
+  today: string,
+  /** For a browse-by page under the place, e.g. { slug: "grants", name: "Art grants in Seattle" }. */
+  sub?: { slug: string; name: string },
+) {
+  const placeUrl = `${cfg.siteUrl}/${place}`;
+  const url = sub ? `${placeUrl}/${sub.slug}` : placeUrl;
   const area = place === "remote" ? undefined : { "@type": "Place", name: placeInfo(place).long };
   return {
     "@context": "https://schema.org",
@@ -80,7 +88,7 @@ export function placePageData(cfg: SiteConfig, place: RegionCode, open: Opportun
         "@type": "CollectionPage",
         "@id": url,
         url,
-        name: placeTitle(place),
+        name: sub?.name ?? placeTitle(place),
         dateModified: today,
         inLanguage: "en",
         isPartOf: { "@type": "WebSite", name: theme.productName, url: `${cfg.siteUrl}/` },
@@ -114,7 +122,8 @@ export function placePageData(cfg: SiteConfig, place: RegionCode, open: Opportun
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: theme.productName, item: `${cfg.siteUrl}/` },
-          { "@type": "ListItem", position: 2, name: placeInfo(place).label, item: url },
+          { "@type": "ListItem", position: 2, name: placeInfo(place).label, item: placeUrl },
+          ...(sub ? [{ "@type": "ListItem", position: 3, name: sub.name, item: url }] : []),
         ],
       },
     ],
@@ -149,9 +158,12 @@ ${items.length ? items.join("\n\n") : "Nothing open right now. Check back Monday
 
 /** llms.txt: a short index pointing AI engines at the markdown lists. */
 export function llmsTxt(cfg: SiteConfig, calls: Opportunity[], today: string): string {
-  const lists = PLACES.map((p) => {
+  const lists = PLACES.flatMap((p) => {
     const n = openCallsIn(calls, p, today).length;
-    return `- [${placeTitle(p)}](${cfg.siteUrl}/${p}.md): ${n} open now`;
+    const browse = liveCategories(calls, p, today).map(
+      ({ category, count }) => `  - [${category.heading} ${p === "remote" ? "(remote)" : `in ${placeInfo(p).label}`}](${cfg.siteUrl}/${p}/${category.slug}): ${count} open now`,
+    );
+    return [`- [${placeTitle(p)}](${cfg.siteUrl}/${p}.md): ${n} open now`, ...browse];
   });
   return `# ${theme.productName}
 

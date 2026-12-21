@@ -108,3 +108,31 @@ describe("GEO summary and FAQ", async () => {
     expect(JSON.stringify(websiteData({ siteUrl: "https://x.test", basePath: "", turnstileSiteKey: "" }))).toContain('"FAQPage"');
   });
 });
+
+describe("browse-by pages", async () => {
+  const { categoryPage, sitemap: sm } = await import("./pages");
+  const { inCategory, categoryBySlug } = await import("../../shared/config/categories");
+  const cfg = { siteUrl: "https://x.test/calls", basePath: "/calls", turnstileSiteKey: "" };
+  const mk = (id: string, extra: Record<string, unknown>) =>
+    ({ id, altKey: id, title: `Call ${id}`, organization: "Org", url: `https://o.test/${id}`, deadline: "2027-02-01", region: "seattle",
+       summary: "s", isFree: false, status: "open", firstSeen: "", lastSeen: "", sentIn: [], ...extra }) as any;
+
+  it("matches calls by type, and by medium including all-media calls", () => {
+    expect(inCategory(categoryBySlug("grants")!, { type: "grant" })).toBe(true);
+    expect(inCategory(categoryBySlug("photography")!, { mediums: "painting; photography" })).toBe(true);
+    expect(inCategory(categoryBySlug("photography")!, { mediums: "all media" })).toBe(true);
+    expect(inCategory(categoryBySlug("photography")!, { mediums: "painting" })).toBe(false);
+  });
+
+  it("only exists with at least 3 open calls, and is listed in the sitemap then", () => {
+    const two = [mk("a", { type: "grant" }), mk("b", { type: "grant" })];
+    expect(categoryPage(cfg, "seattle", "grants", two, "2026-12-21")).toBeNull();
+    expect(sm(cfg, "2026-12-21", two)).not.toContain("/seattle/grants");
+    const three = [...two, mk("c", { type: "grant" })];
+    const page = categoryPage(cfg, "seattle", "grants", three, "2026-12-21")!;
+    expect(page).toContain("<title>Art grants in Seattle: 3 open now (Dec 2026)</title>");
+    expect(page).toContain('"@type":"BreadcrumbList"');
+    expect(sm(cfg, "2026-12-21", three)).toContain("https://x.test/calls/seattle/grants");
+    expect(categoryPage(cfg, "seattle", "nonsense", three, "2026-12-21")).toBeNull();
+  });
+});

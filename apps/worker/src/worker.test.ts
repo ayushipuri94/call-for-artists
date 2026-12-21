@@ -79,3 +79,11 @@ describe("canonical addresses", async () => {
     expect(canonicalPath("/calls-for-artists/seattle", "/calls-for-artists")).toBe("/calls-for-artists/seattle");
   });
 });
+
+describe("browse-by routes", () => {
+  it("matches /place/slug only", () => {
+    expect(route("GET", "/seattle/grants")?.param).toBe("seattle/grants");
+    expect(route("GET", "/tokyo/grants")).toBeNull();
+    expect(route("GET", "/seattle/grants/x")).toBeNull();
+  });
+});
