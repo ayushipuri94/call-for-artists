@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /call-for-artists/go/
+Disallow: /call-for-artists/unsubscribe
+Sitemap: https://ayushipuri94.github.io/call-for-artists/sitemap.xml
