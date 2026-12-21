@@ -28,8 +28,14 @@ const knownHosts = Object.values(sources)
   .flat()
   .map((s) => new URL(s.url).hostname);
 
+const regions = parseYaml(readFileSync(new URL("../../shared/config/regions.yaml", import.meta.url), "utf8")) as Record<
+  string,
+  { areas: string[] }
+>;
+const regionAreas = Object.fromEntries(Object.entries(regions).map(([k, v]) => [k, v.areas]));
+
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
-const result = await ingest(rows, { today, knownHosts, existing: [], now: new Date().toISOString() });
+const result = await ingest(rows, { today, knownHosts, existing: [], regionAreas, now: new Date().toISOString() });
 
 mkdirSync("out", { recursive: true });
 writeFileSync("out/accepted.json", JSON.stringify(result.inserts, null, 2));
@@ -46,5 +52,7 @@ console.log(`  ${result.inserts.length} accepted (${result.inserts.filter((o) =>
 console.log(`  ${result.rejected.length} rejected`);
 for (const r of result.rejected) console.log(`    row ${r.rowNumber}: ${r.reasons.join("; ")}`);
 console.log(`  ${result.warnings.length} warnings`);
-for (const w of result.warnings) console.log(`    row ${w.rowNumber}: ${w.message}`);
+const hostWarnings = result.warnings.filter((w) => w.message.includes("not on the source list"));
+for (const w of result.warnings.filter((w) => !hostWarnings.includes(w))) console.log(`    row ${w.rowNumber}: ${w.message}`);
+if (hostWarnings.length) console.log(`    ${hostWarnings.length} calls link to sites not on the source list (normal: Muse follows links)`);
 console.log("\nSee out/accepted.json and out/rejected.csv\n");

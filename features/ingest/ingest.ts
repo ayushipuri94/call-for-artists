@@ -6,6 +6,8 @@ export interface IngestContext {
   today: string;
   /** Hosts from the source list. Calls on other hosts are kept but flagged for review. */
   knownHosts: string[];
+  /** Region -> towns that count as that region. A city outside its region is flagged. */
+  regionAreas?: Record<string, string[]>;
   /** Calls already stored, for dedup. */
   existing: Opportunity[];
   now: string; // ISO timestamp
@@ -83,6 +85,13 @@ export async function ingest(rawRows: Record<string, unknown>[], ctx: IngestCont
     const host = hostOf(url);
     if (![...known].some((k) => host === k || host.endsWith(`.${k}`))) {
       result.warnings.push({ rowNumber, message: `url host ${host} is not on the source list` });
+    }
+
+    if (row.city && row.region !== "remote" && ctx.regionAreas?.[row.region]) {
+      const areas = ctx.regionAreas[row.region]!.map(squash);
+      if (!areas.includes(squash(row.city))) {
+        result.warnings.push({ rowNumber, message: `city ${row.city} is outside the ${row.region} area` });
+      }
     }
 
     const id = await shortHash(url);

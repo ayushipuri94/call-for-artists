@@ -66,6 +66,12 @@ describe("ingest", () => {
     expect(r.warnings[0]?.message).toContain("not on the source list");
   });
 
+  it("flags a city outside its region", async () => {
+    const r = await ingest([{ ...good, city: "Kelowna", region: "vancouver" }], ctx({ regionAreas: { vancouver: ["Vancouver", "Burnaby"] } }));
+    expect(r.inserts).toHaveLength(1);
+    expect(r.warnings.some((w) => w.message.includes("outside the vancouver area"))).toBe(true);
+  });
+
   it("dedups within a batch and against stored calls", async () => {
     const first = await ingest([good], ctx());
     const stored = first.inserts;
