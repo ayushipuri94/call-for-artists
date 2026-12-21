@@ -13,3 +13,8 @@ routes = [
 [[kv_namespaces]]
 binding = "SUBSCRIBERS"
 id = "__SUBSCRIBERS_KV_ID__"
+
+# Request logs in the Cloudflare dashboard (Workers & Pages > this Worker > Logs), kept 3 days on the free plan.
+[observability]
+enabled = true
+head_sampling_rate = 1

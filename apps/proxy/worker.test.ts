@@ -60,3 +60,18 @@ describe("front door addresses", () => {
     }
   });
 });
+
+describe("front door root paths", () => {
+  it("sends the bare domain to the site, serves the favicon, and 404s everything else", async () => {
+    const FULL = { fetch: async (r: Request) => new Response(`<svg>${new URL(r.url).pathname}</svg>`) };
+    const home = await worker.fetch(new Request("https://ayushidrawsablank.com/"), { FULL });
+    expect(home.status).toBe(302);
+    const icon = await worker.fetch(new Request("https://ayushidrawsablank.com/favicon.ico"), { FULL });
+    expect(icon.status).toBe(200);
+    expect(icon.headers.get("content-type")).toBe("image/svg+xml");
+    expect(await icon.text()).toBe("<svg>/calls-for-artists/favicon.svg</svg>");
+    for (const junk of ["/.env", "/wp-admin", "/AGENTS.md", "/config.js"]) {
+      expect((await worker.fetch(new Request(`https://ayushidrawsablank.com${junk}`), { FULL })).status).toBe(404);
+    }
+  });
+});

@@ -44,7 +44,7 @@ export default {
       const res = await found.route.handle({ app, req, url, param: found.param, later: (p) => ctx.waitUntil(p.catch(console.error)) });
       return headless(res, isHead);
     } catch (err) {
-      console.error(err);
+      console.error(JSON.stringify({ event: "request_failed", method: req.method, path: url.pathname, error: String((err as Error)?.stack ?? err).slice(0, 2000) }));
       return new Response("Something went wrong. Please try again in a minute.", { status: 500 });
     }
   },

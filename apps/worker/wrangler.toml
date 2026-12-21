@@ -37,3 +37,8 @@ CF_WEB_ANALYTICS_SITE = "b82125fcdade41529fbe0b306c380cf1"
 # Secrets (set with `npx wrangler secret put NAME`, never commit):
 #   GOOGLE_SERVICE_ACCOUNT, TURNSTILE_SECRET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, CF_ANALYTICS_TOKEN
 # In practice CI sets them from GitHub secrets (.github/workflows/deploy.yml).
+
+# Request logs in the Cloudflare dashboard (Workers & Pages > this Worker > Logs), kept 3 days on the free plan.
+[observability]
+enabled = true
+head_sampling_rate = 1
