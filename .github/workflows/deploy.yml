@@ -35,6 +35,17 @@ jobs:
           node scripts/ensure-kv.mjs
           pnpm exec wrangler deploy -c apps/proxy/wrangler.toml
 
+      - name: Google Sheet access, and move saved signups into the Sheet
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$GOOGLE_SERVICE_ACCOUNT" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::Skipped: needs CLOUDFLARE_API_TOKEN and GOOGLE_SERVICE_ACCOUNT."; exit 0
+          fi
+          pnpm exec tsx scripts/check-sheet.mts
+          pnpm exec tsx scripts/kv-to-sheet.mts
+
       - name: Stage 2 - full Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -54,8 +65,6 @@ jobs:
             [ -z "${!s}" ] && continue
             printf '%s' "${!s}" | pnpm exec wrangler secret put "$s" -c apps/worker/wrangler.toml
           done
-          # Signups saved by the front door meanwhile go into the Sheet, where the full Worker reads them.
-          pnpm exec tsx scripts/kv-to-sheet.mts
           # Hand the site to the full Worker: the front door forwards /calls-for-artists to it.
           printf '\n[[services]]\nbinding = "FULL"\nservice = "art-calls"\n' >> apps/proxy/wrangler.toml
           node scripts/ensure-kv.mjs
