@@ -1,6 +1,6 @@
 # Open calls for artists in Vancouver
 
-> 7 open calls for visual artists in Vancouver, Burnaby, Richmond, Surrey and Metro Vancouver, soonest deadline first. Hand-picked by Ayushi (Ayushi Draws a Blank), updated every Monday. Last updated 2026-12-21.
+> As of Mon, Dec 21, there are 7 open calls in Vancouver, Burnaby, Richmond, Surrey and Metro Vancouver; 2 are free to enter. Next deadline: Fri, Jan 8. Soonest deadline first. Hand-picked by Ayushi, an artist in Seattle (Ayushi Draws a Blank), updated every week. Last updated 2026-12-21.
 
 Web page: https://ayushidrawsablank.com/calls-for-artists/vancouver
 Free weekly email: https://ayushidrawsablank.com/calls-for-artists/

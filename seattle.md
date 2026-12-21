@@ -1,6 +1,6 @@
 # Open calls for artists in Seattle
 
-> 23 open calls for visual artists in Seattle, Bellevue, Tacoma and the greater Seattle area, soonest deadline first. Hand-picked by Ayushi (Ayushi Draws a Blank), updated every Monday. Last updated 2026-12-21.
+> As of Mon, Dec 21, there are 23 open calls in Seattle, Bellevue, Tacoma and the greater Seattle area; 5 are free to enter. Next deadline: Thu, Dec 31. Soonest deadline first. Hand-picked by Ayushi, an artist in Seattle (Ayushi Draws a Blank), updated every week. Last updated 2026-12-21.
 
 Web page: https://ayushidrawsablank.com/calls-for-artists/seattle
 Free weekly email: https://ayushidrawsablank.com/calls-for-artists/

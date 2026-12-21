@@ -1,6 +1,6 @@
 # Remote and online open calls for artists
 
-> 12 open calls for visual artists that you can apply to from anywhere, soonest deadline first. Hand-picked by Ayushi (Ayushi Draws a Blank), updated every Monday. Last updated 2026-12-21.
+> As of Mon, Dec 21, there are 12 open calls you can apply to from anywhere; 2 are free to enter. Next deadline: Tue, Jan 5. Soonest deadline first. Hand-picked by Ayushi, an artist in Seattle (Ayushi Draws a Blank), updated every week. Last updated 2026-12-21.
 
 Web page: https://ayushidrawsablank.com/calls-for-artists/remote
 Free weekly email: https://ayushidrawsablank.com/calls-for-artists/
