@@ -94,8 +94,11 @@ form{max-width:460px}
 .pill input:checked+span{background:${c.ink};color:#fff}
 .pill input:focus-visible+span{outline:3px solid ${c.sky};outline-offset:2px}
 .hero .lede{max-width:60ch}
-.join{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:0 36px;margin-top:6px}
-.about{border-left:2px dashed #d9d0c3;padding-left:36px;align-self:start;margin-top:14px}
+.join{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 34px;margin-top:6px;align-items:stretch}
+.about{border-left:2px dashed #d9d0c3;padding-left:34px;margin-top:14px;display:flex;flex-direction:column}
+.about p:last-child{margin-top:auto;margin-bottom:0}
+.join form{max-width:none}
+.join .trust{margin-bottom:0}
 .about h3{font:700 28px/1.1 ${f.hand};margin:0 0 8px}
 .about p{font-size:15px;margin:0 0 14px}.about .small{font-size:14px;color:${c.soft}}
 @media (max-width:760px){.join{grid-template-columns:1fr}.about{border-left:0;border-top:2px dashed #d9d0c3;padding:18px 0 0;margin-top:24px}}
@@ -125,7 +128,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 ${doodleBackground()}
 <main class="${p.width ?? "form"}" style="max-width:${WIDTH[p.width ?? "form"]}">${nav(cfg, p.path)}<div class="panel">
 ${p.body}
-<footer>${p.path === "/" ? "" : `${igLink()}<br>`}Always check details and deadlines on the organizer's page before applying.</footer>
+${p.path === "/" || !theme.instagram ? "" : `<footer>${igLink()}</footer>`}
 </div></main>
 ${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
 }
@@ -188,11 +191,11 @@ export function landingPage(cfg: SiteConfig, _counts: Record<Region, number>, er
     body: `<div class="hero">${title(theme.productName)}
 <p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Stay up to date with what's happening in your local art community!</p>
 ${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
-<div class="join"><div>${signupForm(cfg, "seattle", false)}</div>
+<div class="join"><div>${signupForm(cfg, "seattle", false)}<p class="trust">${esc(theme.trustNote)}</p></div>
 <aside class="about"><h3>Where these calls come from</h3>
-<p>${esc(theme.sourcesNote)} The list gets refreshed every Sunday.</p>
-${theme.instagram ? `<p>Anything missing? Hit me up: ${igLink()}</p>` : ""}
-<p class="small">${esc(theme.trustNote)}</p></aside></div></div>`,
+<p>${esc(theme.sourcesNote)}</p>
+<p>The list gets refreshed every Sunday.</p>
+${theme.instagram ? `<p>Anything missing? Hit me up:<br>${igLink()}</p>` : ""}</aside></div></div>`,
   });
 }
 
