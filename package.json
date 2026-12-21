@@ -12,7 +12,8 @@
     "deploy": "wrangler deploy -c apps/worker/wrangler.toml",
     "preview": "tsx features/newsletter/preview.ts",
     "send:test": "tsx features/newsletter/test-send-cli.ts",
-    "render:email-art": "tsx scripts/render-email-art.mts"
+    "render:email-art": "tsx scripts/render-email-art.mts",
+    "build:static": "tsx features/archive/static-export.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4",

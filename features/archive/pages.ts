@@ -15,6 +15,8 @@ export interface SiteConfig {
   basePath: string; // "/calls-for-artists"
   turnstileSiteKey: string;
   analyticsToken?: string; // Cloudflare Web Analytics
+  /** Static hosting (e.g. GitHub Pages) before the Worker is live: no bot check, signup shows a notice. */
+  staticNotice?: string;
 }
 
 export const REGION_META: Record<Region, { label: string; long: string }> = {
@@ -42,7 +44,13 @@ a{color:${c.ink}}
 @keyframes bob{50%{transform:rotate(var(--r)) translateY(-4px)}}
 main{position:relative;z-index:1;margin:64px auto;padding:0 18px}
 .panel{background:${c.panel};border:2px solid ${c.ink};border-radius:22px;padding:30px 28px 26px;box-shadow:6px 6px 0 ${c.ink}}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .brand{font-size:14px;color:${c.soft};margin:0;text-decoration:none;display:inline-block}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{font-size:14px;font-weight:700;text-decoration:none;border:2px solid ${c.ink};border-radius:999px;padding:5px 14px;background:#fff;min-height:36px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:${c.ink};color:#fff}
+.back{display:inline-block;font-size:15px;font-weight:700;text-decoration:none;margin:18px 0 0}
+.back:hover{text-decoration:underline}
 h1{font:700 52px/1 ${f.hand};margin:12px 0 4px}
 .under{display:block;width:210px;height:16px;margin:0 0 14px}
 h2{font:700 32px/1.1 ${f.hand};margin:30px 0 12px}
@@ -59,12 +67,15 @@ button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 ${c.coral}}
 .chips{display:flex;flex-wrap:wrap;gap:12px}
 .chips a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;border:2px solid ${c.ink};border-radius:999px;padding:10px 18px;background:#fff;min-height:48px}
 .chips a span{font-weight:400;color:${c.soft}}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px 18px;margin:0 0 8px;align-items:start}
-.card{border:2px solid ${c.ink};border-radius:14px;padding:14px 16px;margin:0;background:#fff}
+.cards{display:flex;flex-direction:column;gap:18px;margin:0 0 8px}
+.card{border:2px solid ${c.ink};border-radius:14px;padding:16px 20px;margin:0;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:4px 28px}
+.card .side{border-left:2px dashed #e4ddd2;padding-left:20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.card .side .meta{margin:0}
+@media (max-width:720px){.card{grid-template-columns:1fr}.card .side{border:0;border-top:2px dashed #e4ddd2;padding:10px 0 0;margin-top:8px}}
 .list form{max-width:460px}
 .list .lede{max-width:68ch}
 .when{display:inline-block;font-size:12px;font-weight:700;background:${c.sun};border-radius:999px;padding:2px 10px}
-.card h3{margin:8px 0 2px;font-size:18px;line-height:1.3}
+.card h3{margin:0 0 2px;font-size:18px;line-height:1.3}
 .card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
 .where{font-size:13px;color:${c.soft}}
 .card p{margin:8px 0 0;font-size:15px}
@@ -87,11 +98,19 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 <style>${CSS}</style>${p.head ?? ""}</head><body>
 ${doodleBackground()}
 <main class="${p.width ?? "form"}" style="max-width:${WIDTH[p.width ?? "form"]}"><div class="panel">
-<a class="brand" href="${cfg.basePath}/">${esc(theme.brandName)}</a>
+<div class="top"><a class="brand" href="${cfg.basePath}/">${esc(theme.brandName)}</a>${nav(cfg, p.path)}</div>
 ${p.body}
 <footer>Calls are gathered weekly from public listings. Always check details and deadlines on the organizer's page before applying.</footer>
 </div></main>
 ${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
+}
+
+/** Home + one link per city, on every page, with the current page marked. */
+function nav(cfg: SiteConfig, path: string): string {
+  const links: [string, string][] = [["/", "Home"], ...(Object.keys(REGION_META) as Region[]).map((r): [string, string] => [`/${r}`, REGION_META[r].label])];
+  return `<nav aria-label="Pages">${links
+    .map(([href, label]) => `<a href="${cfg.basePath}${href}"${href === path ? ' aria-current="page"' : ""}>${label}</a>`)
+    .join("")}</nav>`;
 }
 
 const ERRORS: Record<string, string> = {
@@ -108,11 +127,16 @@ export function signupForm(cfg: SiteConfig, preset?: Region): string {
 ${(Object.keys(REGION_META) as Region[]).map((r) => `<option value="${r}"${r === preset ? " selected" : ""}>${REGION_META[r].label}</option>`).join("")}
 </select>
 <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required><label for="consent">${esc(CONSENT_TEXT)}</label></div>
-<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>
-<button type="submit">Send me the weekly calls</button></form>`;
+${cfg.staticNotice ? "" : `<div class="cf-turnstile" data-sitekey="${esc(cfg.turnstileSiteKey)}" style="margin:0 0 14px"></div>`}
+<button type="submit">Send me the weekly calls</button></form>${
+    cfg.staticNotice
+      ? `<script>{const f=document.currentScript.previousElementSibling;f.addEventListener("submit",e=>{e.preventDefault();if(f.querySelector(".msg"))return;const p=document.createElement("p");p.className="msg";p.style.marginTop="14px";p.textContent=${JSON.stringify(cfg.staticNotice)};f.append(p)})}</script>`
+      : ""
+  }`;
 }
 
-const TURNSTILE = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+const TURNSTILE_TAG = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+const turnstile = (cfg: SiteConfig) => (cfg.staticNotice ? "" : TURNSTILE_TAG);
 
 const title = (text: string) => `<h1>${esc(text)}</h1>${UNDERLINE}`;
 
@@ -121,7 +145,7 @@ export function landingPage(cfg: SiteConfig, counts: Record<Region, number>, err
     title: "Art Calls in your city! Weekly open calls for artists in Seattle and Vancouver",
     description: "A free weekly email of open calls for artists: exhibitions, grants, residencies, public art and juried shows in Seattle and Vancouver.",
     path: "/",
-    head: TURNSTILE,
+    head: turnstile(cfg),
     body: `${title(theme.productName)}
 <p class="lede">Every Monday, the best open calls for visual artists near you. Exhibitions, grants, residencies, public art. Free-to-enter first, one short email.</p>
 ${error && ERRORS[error] ? `<p class="msg">${esc(ERRORS[error]!)}</p>` : ""}
@@ -137,9 +161,10 @@ export function callCard(o: Opportunity, i: number): string {
   const where = [o.organization, o.city ?? (o.region === "remote" ? "Remote / online" : "")].filter(Boolean).join(" · ");
   const fee = o.isFree ? "<b>Free to enter</b>" : o.entry_fee ? `Entry fee: ${esc(o.entry_fee)}` : "";
   const meta = [fee, o.compensation ? esc(o.compensation) : ""].filter(Boolean).join(" · ");
-  return `<article class="card" style="box-shadow:4px 4px 0 ${accent(i)}"><span class="when">Deadline ${esc(prettyDate(o.deadline))}</span>
-<h3><a href="${esc(o.url)}" rel="nofollow noopener">${esc(o.title)}</a></h3><div class="where">${esc(where)}</div>
-<p>${esc(o.summary)}</p>${meta ? `<div class="meta">${meta}</div>` : ""}</article>`;
+  // Wide screens: what it is on the left, deadline + money on the right. Phones: stacked, deadline first.
+  return `<article class="card" style="box-shadow:4px 4px 0 ${accent(i)}">
+<div><h3><a href="${esc(o.url)}" rel="nofollow noopener">${esc(o.title)}</a></h3><div class="where">${esc(where)}</div><p>${esc(o.summary)}</p></div>
+<div class="side"><span class="when">Deadline ${esc(prettyDate(o.deadline))}</span>${meta ? `<div class="meta">${meta}</div>` : ""}</div></article>`;
 }
 
 /** Open calls for a region (plus remote), soonest deadline first. The evergreen SEO page. */
@@ -155,12 +180,13 @@ export function regionPage(cfg: SiteConfig, region: Region, calls: Opportunity[]
     description: `${open.length} open calls for visual artists in ${meta.long}, plus remote calls. Exhibitions, grants, residencies and public art, updated every week.`,
     path: `/${region}`,
     width: "list",
-    head: TURNSTILE,
+    head: turnstile(cfg),
     body: `${title(`Open calls in ${meta.label}`)}
 <p class="lede">${local.length} calls in ${esc(meta.long)}, and ${remote.length} you can apply to from anywhere. Updated every Monday.</p>
 ${local.length ? `<div class="cards">${local.map(callCard).join("")}</div>` : "<p>No open local calls right now. Check back Monday.</p>"}
 ${remote.length ? `<h2>Remote and online</h2><div class="cards">${remote.map((o, i) => callCard(o, i + local.length)).join("")}</div>` : ""}
-<h2>Get these every Monday</h2>${signupForm(cfg, region)}`,
+<h2>Get these every Monday</h2>${signupForm(cfg, region)}
+<a class="back" href="${cfg.basePath}/">← Back to home</a>`,
   });
 }
 
