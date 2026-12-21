@@ -70,8 +70,8 @@ export function renderIssueEmail(t: TemplateInput): EmailParts {
 </head>
 <body style="margin:0;padding:0;background:${c.paper}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.paper}"><tr><td align="center" style="padding:16px 12px 28px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:${W}px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.paper}"><tr><td align="center" background="${esc(assets)}/email-wallpaper.png" style="padding:16px 12px 28px;background-color:${c.paper};background-image:url('${esc(assets)}/email-wallpaper.png');background-repeat:repeat;background-size:600px 600px;background-position:center top">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:${W}px;background:${c.paper};border-radius:28px">
     <tr><td><img src="${esc(assets)}/email-top.png" width="${W}" alt="" style="display:block;width:100%;max-width:${W}px;height:auto;border:0"></td></tr>
     <tr><td style="background:${c.ink};border-radius:24px;padding:0 6px 6px 0">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:2px solid ${c.ink};border-radius:22px"><tr><td style="padding:28px 26px 12px">
@@ -85,7 +85,7 @@ export function renderIssueEmail(t: TemplateInput): EmailParts {
       </td></tr></table>
     </td></tr>
     <tr><td><img src="${esc(assets)}/email-bottom.png" width="${W}" alt="" style="display:block;width:100%;max-width:${W}px;height:auto;border:0"></td></tr>
-    <tr><td style="padding:4px 8px;font:12px/1.6 ${f.body};color:${c.soft}">
+    <tr><td style="padding:4px 12px 14px;font:12px/1.6 ${f.body};color:${c.soft}">
       ${esc(theme.productName)} by ${esc(theme.brandName)}.<br>
       You're getting this because you signed up at ${esc(t.siteUrl)}. Always check details and deadlines on the organizer's page before applying.<br>
       <a href="${esc(t.unsubscribeUrl)}" style="color:${c.soft}">Unsubscribe</a> &nbsp;·&nbsp; ${esc(t.mailingAddress)}

@@ -14,6 +14,7 @@ import { handleSubscribe } from "../../../features/signup/handler";
 import { unsubscribe } from "../../../features/unsubscribe/handler";
 import emailBottom from "../assets/email-bottom.png";
 import emailTop from "../assets/email-top.png";
+import emailWallpaper from "../assets/email-wallpaper.png";
 import ogImage from "../assets/og.png";
 import type { App } from "./container";
 
@@ -46,7 +47,7 @@ const html = (body: string, status = 200, cacheSeconds = 0) =>
 const asset = (body: ArrayBuffer | string, type: string) => new Response(body, { headers: { "content-type": type, "cache-control": "public, max-age=604800" } });
 
 /** Images bundled into the Worker (drawn by `pnpm render:email-art`). */
-const ASSETS: Record<string, ArrayBuffer> = { "email-top.png": emailTop, "email-bottom.png": emailBottom, "og.png": ogImage };
+const ASSETS: Record<string, ArrayBuffer> = { "email-top.png": emailTop, "email-bottom.png": emailBottom, "email-wallpaper.png": emailWallpaper, "og.png": ogImage };
 
 const today = () => todayIn(schedule.timezone);
 const nowIso = () => new Date().toISOString();

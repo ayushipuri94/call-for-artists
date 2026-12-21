@@ -26,11 +26,35 @@ if (!chrome) throw new Error("Needs Google Chrome or Chromium to render the PNGs
 
 for (const [name, s] of Object.entries(strips)) {
   const svgs = s.items.map(([n, x, y, size, r]) => doodleSvg(n, { style: `position:absolute;left:${x * X - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;transform:rotate(${r}deg);overflow:visible` })).join("");
-  const html = `<!DOCTYPE html><html><body style="margin:0;background:${theme.colors.paper}"><div style="position:relative;width:${W}px;height:${s.h}px;overflow:hidden">${WOBBLE_DEFS}${svgs}</div></body></html>`;
+  const html = `<!DOCTYPE html><html><body style="margin:0;background:transparent"><div style="position:relative;width:${W}px;height:${s.h}px;overflow:hidden">${WOBBLE_DEFS}${svgs}</div></body></html>`;
   const file = join(tmp, `${name}.html`);
   writeFileSync(file, html);
-  execFileSync(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", `--window-size=${W},${s.h}`, `--screenshot=${join(out, `${name}.png`)}`, `file://${file}`], { stdio: "ignore" });
+  execFileSync(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", "--default-background-color=00000000", `--window-size=${W},${s.h}`, `--screenshot=${join(out, `${name}.png`)}`, `file://${file}`], { stdio: "ignore" });
   console.log(`wrote apps/worker/assets/${name}.png`);
+}
+
+// Wallpaper tile behind the newsletter (shows in the margins on desktop), like the website's doodle background.
+// 600x600 CSS px, drawn at 2x; doodles stay inside their cell so the tile repeats without cut-offs.
+{
+  const T = 600, N = 5, cell = T / N;
+  const names = ["brush", "sparkle", "star", "drop", "squiggle", "palette", "smiley", "spiral", "cloud", "sun", "heart", "leaf", "dots", "pencil", "envelope", "eye", "rainbow", "zigzag", "flower", "triangle", "moon"];
+  let seed = 11;
+  const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  // Every doodle once per tile (then a few repeats), shuffled, so the pattern doesn't look stamped.
+  const order = [...names, ...names].slice(0, N * N).map((n) => [rand(), n] as const).sort((p, q) => p[0] - q[0]).map(([, n]) => n);
+  const items: string[] = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const size = Math.round(34 + rand() * 20);
+    const x = c * cell + size / 2 + 8 + rand() * (cell - size - 16);
+    const y = r * cell + size / 2 + 8 + rand() * (cell - size - 16);
+    const name = order[(r * N + c) % order.length]!;
+    items.push(doodleSvg(name, { style: `position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;transform:rotate(${Math.round(rand() * 40 - 20)}deg);overflow:visible` }));
+  }
+  const html = `<!DOCTYPE html><html><body style="margin:0;background:${theme.colors.paper}"><div style="position:relative;width:${T}px;height:${T}px;overflow:hidden;opacity:.5">${WOBBLE_DEFS}${items.join("")}</div></body></html>`;
+  const file = join(tmp, "email-wallpaper.html");
+  writeFileSync(file, html);
+  execFileSync(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", `--window-size=${T},${T}`, `--screenshot=${join(out, "email-wallpaper.png")}`, `file://${file}`], { stdio: "ignore" });
+  console.log("wrote apps/worker/assets/email-wallpaper.png");
 }
 
 // Share preview image (Instagram/iMessage/Slack link previews, search results): 1200x630.
