@@ -31,7 +31,7 @@ const { colors: c, fonts: f } = theme;
  * Home and message pages stay narrow so the doodles show all around; city pages are wider for
  * the list. Switching tabs morphs the panel smoothly (cross-page view transitions) instead of jumping.
  */
-const WIDTH = { form: "520px", narrow: "460px", list: "min(860px, 86vw)" } as const;
+const WIDTH = { form: "min(860px, 86vw)", narrow: "460px", list: "min(860px, 86vw)" } as const;
 
 const CSS = `
 :root{color-scheme:light}
