@@ -14,6 +14,10 @@ const cities = REGION_KEYS.map((r) => REGIONS[r].long).join(", and ");
 
 export const FAQ: Faq[] = [
   {
+    q: "What's this site for?",
+    a: "It's everything I wish I'd had when I started out as an artist. In Vancouver, calls for artists were scattered across gallery sites, city pages and Instagram, and I couldn't tell which were real and which were scams. Most real opportunities came through networking, years in. So this is a free hub for amateur artists, hobbyists and side-hustlers: checked open calls in one place, and a weekly email. It starts with places to show your art, and more tools will follow.",
+  },
+  {
     q: "What is a call for artists?",
     a: "An open invitation from a gallery, festival, city or arts group for artists to apply: to show work in an exhibition, paint a mural, win a grant or prize, or join a residency.",
   },
@@ -35,6 +39,6 @@ export const FAQ: Faq[] = [
   },
   {
     q: "Who's behind this?",
-    a: `Ayushi, an amateur artist who spent five years in Vancouver and now lives in Seattle. She draws as ${theme.brandName}. Finding real opportunities took her years of networking, so she made the list she wishes she had: checked calls, in one place, free.`,
+    a: `I'm Ayushi, an amateur artist who spent five years in Vancouver and now lives in Seattle. I draw as ${theme.brandName}. Know a call I'm missing, or want to help bring this to your city? Email me at ${theme.founder.email}.`,
   },
 ];
