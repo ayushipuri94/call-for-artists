@@ -40,7 +40,7 @@ export const theme = {
     intro: "An artist in Seattle / Vancouver.",
     /** The big handwritten line. An arrow after it points at the signup form. */
     line: "Here's everything I wish I'd had when I started out",
-    email: "ayushi_draws_a_blank@gmail.com",
+    email: "ayushidrawsablank@gmail.com",
   },
   /** The About page, in Ayushi's voice. Each entry is a heading and its paragraphs. */
   about: [
