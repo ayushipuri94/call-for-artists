@@ -1,6 +1,4 @@
 /** Settings and secrets the Worker reads (see wrangler.toml and docs/SETUP.md). */
-import type { AnalyticsEngineDataset } from "../../../features/analytics/metrics-sink";
-
 export interface Env {
   SHEET_ID: string;
   GOOGLE_SERVICE_ACCOUNT: string; // secret: the JSON key
@@ -16,6 +14,4 @@ export interface Env {
   MAILING_ADDRESS: string; // required in every email by CAN-SPAM
   OWNER_EMAIL: string; // where alerts go
   SES_CONFIGURATION_SET?: string;
-  /** Workers Analytics Engine dataset "art_calls": business events for Cloudflare's dashboards. */
-  METRICS?: AnalyticsEngineDataset;
 }

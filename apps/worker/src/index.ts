@@ -2,16 +2,11 @@
  * Cloudflare Worker entry point. Thin on purpose: build the app, then either route a web request
  * or run the Monday jobs. Pages, jobs and storage live in features/ and shared/.
  */
-import { writeDailySnapshot } from "../../../features/analytics/snapshot";
-import { schedule } from "../../../shared/config/schedule";
-import { todayIn } from "../../../shared/dates";
 import { buildApp } from "./container";
 import type { Env } from "./env";
 import { notFound, route } from "./routes";
 import { jobsDue, runJob } from "./scheduler";
 
-/** Daily totals for Cloudflare's charts (must match wrangler.toml). */
-const DAILY_SNAPSHOT_CRON = "45 15 * * *";
 
 export type { Env } from "./env";
 
@@ -49,12 +44,7 @@ export default {
     }
   },
 
-  async scheduled(c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    if (c.cron === DAILY_SNAPSHOT_CRON) {
-      const app = buildApp(env);
-      ctx.waitUntil(writeDailySnapshot({ subscribers: app.storage.subscribers, calls: app.storage.calls, sink: app.metrics, today: todayIn(schedule.timezone) }));
-      return;
-    }
+  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     const due = jobsDue(new Date());
     if (!due.length) return;
     const app = buildApp(env);

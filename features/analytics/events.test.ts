@@ -23,21 +23,3 @@ describe("funnel analytics", () => {
   });
 });
 
-import { withMetrics, AnalyticsEngineSink } from "./metrics-sink";
-
-describe("metrics mirror", () => {
-  it("copies events, runs and sends to Analytics Engine without emails", async () => {
-    const points: { indexes?: string[]; blobs?: string[]; doubles?: number[] }[] = [];
-    const sink = new AnalyticsEngineSink({ writeDataPoint: (p) => points.push(p) });
-    const noop = async () => undefined;
-    const base = { events: { record: noop }, runs: { record: noop }, sends: { record: noop, sentKeys: async () => new Set<string>() } } as never;
-    const s = withMetrics(base, sink);
-    await s.events.record("view", "t", { source: "chatgpt.com", session: "abc", country: "US", page: "/" });
-    await s.runs.record("t", "send", false, "boom");
-    await s.sends.record([{ issueId: "i1", email: "a@b.c", status: "sent", at: "t" }]);
-    expect(points.map((p) => p.indexes?.[0])).toEqual(["view", "run", "email_sent"]);
-    expect(points[0]!.blobs!.slice(0, 4)).toEqual(["view", "chatgpt.com", "AI assistants", "US"]);
-    expect(points[1]!.doubles).toEqual([1, 0]);
-    expect(JSON.stringify(points)).not.toContain("a@b.c");
-  });
-});
