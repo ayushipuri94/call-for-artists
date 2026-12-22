@@ -35,8 +35,8 @@ export const theme = {
   founder: {
     name: "Ayushi",
     /** A file in apps/worker/assets (e.g. "ayushi.jpg"). Empty shows a doodle instead. */
-    photo: "",
-    hello: "Hi, I'm Ayushi 👋",
+    photo: "ayushi.jpg",
+    hello: "Hi, I'm Ayushi\u00a0👋",
     intro: "I'm an amateur artist. Five years in Vancouver, now in Seattle.",
     vision: "All the tools I wish I had as an artist, starting with easy access to places to show your art.",
     story:

@@ -46,5 +46,5 @@ write("robots.txt", robots(cfg));
 write("favicon.svg", FAVICON_SVG);
 write(".nojekyll", "");
 mkdirSync(join(out, "assets"), { recursive: true });
-for (const f of ["email-top.png", "email-bottom.png", "og.png"]) copyFileSync(new URL(`../../apps/worker/assets/${f}`, import.meta.url), join(out, "assets", f));
+for (const f of ["email-top.png", "email-bottom.png", "og.png", "ayushi.jpg"]) copyFileSync(new URL(`../../apps/worker/assets/${f}`, import.meta.url), join(out, "assets", f));
 console.log(`Built ${out}/ with ${calls.length} calls across ${PLACES.join(", ")}`);

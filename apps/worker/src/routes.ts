@@ -16,6 +16,7 @@ import emailBottom from "../assets/email-bottom.png";
 import emailTop from "../assets/email-top.png";
 import emailWallpaper from "../assets/email-wallpaper.png";
 import ogImage from "../assets/og.png";
+import ayushiPhoto from "../assets/ayushi.jpg";
 import type { App } from "./container";
 
 export interface Ctx {
@@ -47,7 +48,7 @@ const html = (body: string, status = 200, cacheSeconds = 0) =>
 const asset = (body: ArrayBuffer | string, type: string) => new Response(body, { headers: { "content-type": type, "cache-control": "public, max-age=604800" } });
 
 /** Images bundled into the Worker (drawn by `pnpm render:email-art`). */
-const ASSETS: Record<string, ArrayBuffer> = { "email-top.png": emailTop, "email-bottom.png": emailBottom, "email-wallpaper.png": emailWallpaper, "og.png": ogImage };
+const ASSETS: Record<string, ArrayBuffer> = { "email-top.png": emailTop, "email-bottom.png": emailBottom, "email-wallpaper.png": emailWallpaper, "og.png": ogImage, "ayushi.jpg": ayushiPhoto };
 
 const today = () => todayIn(schedule.timezone);
 const nowIso = () => new Date().toISOString();
@@ -127,7 +128,7 @@ export const ROUTES: Route[] = [
   {
     method: "GET",
     match: prefix("/assets/"),
-    handle: ({ app, param }) => (ASSETS[param] ? asset(ASSETS[param]!, "image/png") : notFound(app)),
+    handle: ({ app, param }) => (ASSETS[param] ? asset(ASSETS[param]!, param.endsWith(".jpg") ? "image/jpeg" : "image/png") : notFound(app)),
   },
   { method: "GET", match: exact("/favicon.svg"), handle: () => asset(FAVICON_SVG, "image/svg+xml") },
   // Some browsers and crawlers ask for favicon.ico next to the page; give them the same icon instead of a 404.
