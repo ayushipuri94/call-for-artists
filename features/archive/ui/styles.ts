@@ -65,7 +65,9 @@ form{max-width:460px}
 .about p{font-size:15px;margin:0 0 14px}.about .small{font-size:14px;color:${c.soft}}
 .hi-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}.hi-head h3{margin:0}
 .face{flex:none;width:96px;height:96px;border-radius:50%;border:3px solid ${c.ink};object-fit:cover;background:${c.sun};display:grid;place-items:center;box-shadow:4px 4px 0 ${c.ink}}
-.about .vision{font:700 22px/1.2 ${f.hand};color:${c.ink};margin:2px 0 12px}
+.about .vision{font:700 30px/1.15 ${f.hand};color:${c.ink};margin:4px 0 16px}
+.point::after{content:"\\2190";display:inline-block;color:${c.coral};font:700 1.5em/1 ${f.body};vertical-align:-0.08em}
+@media (max-width:760px){.point::after{content:"\\2191"}}
 @media (max-width:760px){.join{grid-template-columns:1fr}.about{border-left:0;border-top:2px dashed #d9d0c3;padding:18px 0 0;margin-top:24px}}
 .list .lede{max-width:68ch}
 .browse{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}

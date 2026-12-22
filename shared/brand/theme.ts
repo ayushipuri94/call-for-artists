@@ -37,10 +37,9 @@ export const theme = {
     /** A file in apps/worker/assets (e.g. "ayushi.jpg"). Empty shows a doodle instead. */
     photo: "ayushi.jpg",
     hello: "Hi, I'm Ayushi\u00a0👋",
-    intro: "I'm an amateur artist. Five years in Vancouver, now in Seattle.",
-    vision: "All the tools I wish I had as an artist, starting with easy access to places to show your art.",
-    story:
-      "When I started out, calls for artists were scattered everywhere and I couldn't tell real from scam. Most real opportunities came through networking, years in. So here they are: checked, in one place, free.",
+    intro: "An artist in Seattle / Vancouver.",
+    /** The big handwritten line. An arrow after it points at the signup form. */
+    line: "Here's everything I wish I'd had when I started out",
     email: "ayushi_draws_a_blank@gmail.com",
   },
 } as const;

@@ -83,9 +83,8 @@ export function founderCard(cfg: SiteConfig): string {
   return `<aside class="about hi">
 <div class="hi-head">${face}<h3>${esc(f.hello)}</h3></div>
 <p>${esc(f.intro)}</p>
-<p class="vision">${esc(f.vision)}</p>
-<p>${esc(f.story)}</p>
-<p class="small">Know a call I'm missing, or want to help bring this to your city? ${contact}</p>
+<p class="vision">${esc(f.line)} <span class="point" aria-hidden="true"></span></p>
+<p class="small">Missing a call? ${contact}</p>
 </aside>`;
 }
 
