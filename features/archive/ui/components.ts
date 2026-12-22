@@ -74,7 +74,7 @@ export const faqList = (items: { q: string; a: string }[]) =>
 export function founderCard(cfg: SiteConfig): string {
   const f = theme.founder;
   const face = f.photo
-    ? `<img class="face" src="${cfg.basePath}/assets/${esc(f.photo)}" alt="${esc(f.name)} at her exhibition, in front of her coffee paintings" width="96" height="96">`
+    ? `<img class="face" src="${cfg.basePath}/assets/${esc(f.photo)}" alt="${esc(f.name)}, smiling on a mountain trail" width="96" height="96">`
     : `<span class="face" aria-hidden="true">${doodleSvg("smiley", { style: "width:46px;height:46px" })}</span>`;
   const contact = [
     `<a href="mailto:${esc(f.email)}?subject=${encodeURIComponent("Art Calls")}">Email me</a>`,
