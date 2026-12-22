@@ -130,6 +130,8 @@ export const ROUTES: Route[] = [
     handle: ({ app, param }) => (ASSETS[param] ? asset(ASSETS[param]!, "image/png") : notFound(app)),
   },
   { method: "GET", match: exact("/favicon.svg"), handle: () => asset(FAVICON_SVG, "image/svg+xml") },
+  // Some browsers and crawlers ask for favicon.ico next to the page; give them the same icon instead of a 404.
+  { method: "GET", match: exact("/favicon.ico"), handle: () => asset(FAVICON_SVG, "image/svg+xml") },
   {
     method: "GET",
     match: exact("/sitemap.xml"),
