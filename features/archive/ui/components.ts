@@ -1,5 +1,5 @@
 /** Reusable pieces of the website. Each is used on more than one page, or by the Worker. */
-import { UNDERLINE } from "../../../shared/brand/doodles";
+import { doodleSvg, UNDERLINE } from "../../../shared/brand/doodles";
 import { accent, theme } from "../../../shared/brand/theme";
 import { REGIONS, REGION_KEYS, type Region } from "../../../shared/config/regions";
 import { esc } from "../../../shared/html";
@@ -69,3 +69,23 @@ export const cardList = (calls: Opportunity[], offset = 0) => `<div class="cards
 /** Question-and-answer list (home page FAQ). Native <details>, so it works without JavaScript. */
 export const faqList = (items: { q: string; a: string }[]) =>
   `<section class="faq"><h2>Questions</h2>${items.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</section>`;
+
+/** "Hi, I'm Ayushi": who's behind the list and why, with a photo (or a doodle until there is one). */
+export function founderCard(cfg: SiteConfig): string {
+  const f = theme.founder;
+  const face = f.photo
+    ? `<img class="face" src="${cfg.basePath}/assets/${esc(f.photo)}" alt="${esc(f.name)}" width="72" height="72">`
+    : `<span class="face" aria-hidden="true">${doodleSvg("smiley", { style: "width:46px;height:46px" })}</span>`;
+  const contact = [
+    `<a href="mailto:${esc(f.email)}?subject=${encodeURIComponent("Art Calls")}">Email me</a>`,
+    theme.instagram ? igLink() : "",
+  ].filter(Boolean).join(" · ");
+  return `<aside class="about hi">
+<div class="hi-head">${face}<h3>${esc(f.hello)}</h3></div>
+<p>${esc(f.intro)}</p>
+<p class="vision">${esc(f.vision)}</p>
+<p>${esc(f.story)}</p>
+<p class="small">Know a call I'm missing, or want to help bring this to your city? ${contact}</p>
+</aside>`;
+}
+

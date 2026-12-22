@@ -31,6 +31,18 @@ export const theme = {
   /** The little trust note beside / under the signup form. */
   trustNote: "Made with love by Ayushi, a fellow artist. Your email stays with me: no spam, never shared, unsubscribe in one click.",
   productName: "Art Calls in your city!",
+  /** The "Hi, I'm Ayushi" card beside the signup form on the home page. */
+  founder: {
+    name: "Ayushi",
+    /** A file in apps/worker/assets (e.g. "ayushi.jpg"). Empty shows a doodle instead. */
+    photo: "",
+    hello: "Hi, I'm Ayushi 👋",
+    intro: "I'm an amateur artist. Five years in Vancouver, now in Seattle.",
+    vision: "All the tools I wish I had as an artist, starting with easy access to places to show your art.",
+    story:
+      "When I started out, calls for artists were scattered everywhere and I couldn't tell real from scam. Most real opportunities came through networking, years in. So here they are: checked, in one place, free.",
+    email: "ayushi_draws_a_blank@gmail.com",
+  },
 } as const;
 
 export const accent = (i: number) => theme.accents[i % theme.accents.length]!;

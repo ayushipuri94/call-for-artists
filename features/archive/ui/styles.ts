@@ -63,6 +63,9 @@ form{max-width:460px}
 .join .trust{margin-bottom:0}
 .about h3{font:700 28px/1.1 ${f.hand};margin:0 0 8px}
 .about p{font-size:15px;margin:0 0 14px}.about .small{font-size:14px;color:${c.soft}}
+.hi-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}.hi-head h3{margin:0;white-space:nowrap}
+.face{flex:none;width:72px;height:72px;border-radius:50%;border:3px solid ${c.ink};object-fit:cover;background:${c.sun};display:grid;place-items:center;box-shadow:4px 4px 0 ${c.ink}}
+.about .vision{font:700 22px/1.2 ${f.hand};color:${c.ink};margin:2px 0 12px}
 @media (max-width:760px){.join{grid-template-columns:1fr}.about{border-left:0;border-top:2px dashed #d9d0c3;padding:18px 0 0;margin-top:24px}}
 .list .lede{max-width:68ch}
 .browse{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}

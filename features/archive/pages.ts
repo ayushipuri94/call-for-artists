@@ -8,7 +8,7 @@ import { esc } from "../../shared/html";
 import type { Opportunity } from "../../shared/types/opportunity";
 import { liveCategories, openCallsIn, openCallsInCategory } from "../curate/view";
 import { categoryBySlug, MIN_CALLS } from "../../shared/config/categories";
-import { cardList, errorMessage, faqList, igLink, pageTitle, signupForm, trustNote, turnstileHead } from "./ui/components";
+import { cardList, errorMessage, faqList, founderCard, pageTitle, signupForm, trustNote, turnstileHead } from "./ui/components";
 import { layout, type SiteConfig } from "./ui/layout";
 import { FAQ } from "./faq";
 import { placePageData, placeSummary, websiteData } from "./geo";
@@ -31,10 +31,7 @@ export function landingPage(cfg: SiteConfig, error?: string): string {
 <p class="lede">The best open calls for visual artists near you: exhibitions, grants, residencies, public art, group events and art walks. Stay up to date with what's happening in your local art community!</p>
 ${errorMessage(error)}
 <div class="join"><div>${signupForm(cfg, { trust: false })}${trustNote()}</div>
-<aside class="about"><h3>Where these calls come from</h3>
-<p>${esc(theme.sourcesNote)}</p>
-<p>The list gets refreshed every Sunday.</p>
-${theme.instagram ? `<p>Anything missing? Hit me up:<br>${igLink()}</p>` : ""}</aside></div></div>
+${founderCard(cfg)}</div></div>
 ${faqList(FAQ)}`,
   });
 }

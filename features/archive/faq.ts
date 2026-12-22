@@ -35,6 +35,6 @@ export const FAQ: Faq[] = [
   },
   {
     q: "Who's behind this?",
-    a: `Ayushi, an artist in Seattle who draws as ${theme.brandName}. She started it to help local artists find opportunities in one place.`,
+    a: `Ayushi, an amateur artist who spent five years in Vancouver and now lives in Seattle. She draws as ${theme.brandName}. Finding real opportunities took her years of networking, so she made the list she wishes she had: checked calls, in one place, free.`,
   },
 ];
