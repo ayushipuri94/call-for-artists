@@ -30,6 +30,10 @@ export interface PageSpec {
   body: string;
   width?: keyof typeof WIDTH;
   noindex?: boolean;
+  /** false for pages with no markdown copy (the About page). */
+  markdown?: boolean;
+  /** false to drop the Instagram footer (pages that already show it). */
+  footer?: boolean;
   head?: string;
   /** schema.org data for AI engines and search (see geo.ts). */
   data?: object;
@@ -43,13 +47,13 @@ export function layout(cfg: SiteConfig, p: PageSpec): string {
 ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">
 <meta property="og:image" content="${esc(cfg.siteUrl)}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" type="text/markdown" href="${cfg.basePath}${p.path === "/" ? "/llms.txt" : `${p.path}.md`}"><link rel="icon" type="image/svg+xml" href="${cfg.basePath}/favicon.svg">${p.data ? jsonLd(p.data) : ""}
+${p.markdown === false ? "" : `<link rel="alternate" type="text/markdown" href="${cfg.basePath}${p.path === "/" ? "/llms.txt" : `${p.path}.md`}">`}<link rel="icon" type="image/svg+xml" href="${cfg.basePath}/favicon.svg">${p.data ? jsonLd(p.data) : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="${theme.fonts.googleHref}">
 <style>${CSS}</style>${p.head ?? ""}</head><body>
 ${doodleBackground()}
 <main class="${width}" style="max-width:${WIDTH[width]}">${tabs(cfg, p.path)}<div class="panel">
 ${p.body}
-${p.path === "/" || !theme.instagram ? "" : `<footer>${igLink()}</footer>`}
+${p.path === "/" || p.footer === false || !theme.instagram ? "" : `<footer>${igLink()}</footer>`}
 </div></main>
 ${p.noindex ? "" : trackerScript(`${cfg.basePath}/api/track`)}
 ${cfg.analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${esc(cfg.analyticsToken)}"}'></script>` : ""}</body></html>`;
@@ -60,8 +64,9 @@ function tabs(cfg: SiteConfig, path: string): string {
   const links = [
     { href: "/", label: "Home", tint: theme.colors.sun },
     ...PLACES.map((p) => ({ href: `/${p}`, label: placeInfo(p).label, tint: theme.colors[placeInfo(p).tint] })),
+    { href: "/about", label: "About", tint: theme.colors.coral, cls: "end" },
   ];
   return `<nav class="tabs" aria-label="Pages">${links
-    .map((l) => `<a href="${cfg.basePath}${l.href}"${l.href === path || (l.href !== "/" && path.startsWith(`${l.href}/`)) ? ' aria-current="page"' : ` style="background:${l.tint}"`}>${esc(l.label)}</a>`)
+    .map((l: { href: string; label: string; tint: string; cls?: string }) => `<a${l.cls ? ` class="${l.cls}"` : ""} href="${cfg.basePath}${l.href}"${l.href === path || (l.href !== "/" && path.startsWith(`${l.href}/`)) ? ' aria-current="page"' : ` style="background:${l.tint}"`}>${esc(l.label)}</a>`)
     .join("")}</nav>`;
 }

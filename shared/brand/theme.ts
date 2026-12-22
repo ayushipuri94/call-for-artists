@@ -42,6 +42,35 @@ export const theme = {
     line: "Here's everything I wish I'd had when I started out",
     email: "ayushi_draws_a_blank@gmail.com",
   },
+  /** The About page, in Ayushi's voice. Each entry is a heading and its paragraphs. */
+  about: [
+    {
+      heading: "The vision",
+      text: [
+        "This is my best effort at putting together every art call around your city: from Facebook groups, Instagram, gallery websites, networking and word of mouth. It's my attempt to make art opportunities accessible to everyone, not just the people who already know where to look.",
+      ],
+    },
+    {
+      heading: "Why I made it",
+      text: [
+        "When I started out in Vancouver, calls for artists were scattered everywhere, and I couldn't tell which were real and which were scams. Most of the real opportunities I found came through networking, several years in. Now I'm in Seattle, starting again, and building what I wish I'd had back then.",
+      ],
+    },
+    {
+      heading: "My art",
+      text: [
+        "I paint with coffee. It's my signature medium, and I also work in pyrography, mixed media, canvas, cardboard, shoes and murals. I like that every surface asks for something different.",
+        "I've had a solo show, Espresso Yourself, at Slice of Life Gallery in Vancouver, and shown in group exhibitions with One More Life Gallery and in West Vancouver.",
+      ],
+    },
+    {
+      heading: "Build this with me",
+      text: [
+        "I'm hoping to grow this into a small artists' collective that keeps it free and brings it to more cities. Know a call I'm missing, or want to help bring this to your city? I'd love to hear from you.",
+      ],
+    },
+  ],
+
 } as const;
 
 export const accent = (i: number) => theme.accents[i % theme.accents.length]!;

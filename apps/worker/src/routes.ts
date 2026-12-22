@@ -7,7 +7,7 @@ import { FAVICON_SVG } from "../../../shared/brand/icon";
 import { PLACES, isRegion } from "../../../shared/config/regions";
 import { schedule } from "../../../shared/config/schedule";
 import { todayIn } from "../../../shared/dates";
-import { categoryPage, landingPage, messagePage, regionPage, remotePage, robots, sitemap, unsubscribeConfirmPage } from "../../../features/archive/pages";
+import { aboutPage, categoryPage, landingPage, messagePage, regionPage, remotePage, robots, sitemap, unsubscribeConfirmPage } from "../../../features/archive/pages";
 import { llmsTxt, placeMarkdown } from "../../../features/archive/geo";
 import { cleanSource, parseTracked } from "../../../features/analytics/events";
 import { handleSubscribe } from "../../../features/signup/handler";
@@ -55,6 +55,7 @@ const nowIso = () => new Date().toISOString();
 
 export const ROUTES: Route[] = [
   { method: "GET", match: exact("/"), handle: ({ app, url }) => html(landingPage(app.site, url.searchParams.get("error") ?? undefined), 200, url.search ? 0 : 600) },
+  { method: "GET", match: exact("/about"), handle: ({ app }) => html(aboutPage(app.site)) },
   { method: "GET", match: exact("/remote"), handle: async ({ app }) => html(remotePage(app.site, await app.storage.calls.all(), today()), 200, 600) },
   {
     method: "GET",

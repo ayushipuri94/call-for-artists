@@ -8,7 +8,7 @@ import { esc } from "../../shared/html";
 import type { Opportunity } from "../../shared/types/opportunity";
 import { liveCategories, openCallsIn, openCallsInCategory } from "../curate/view";
 import { categoryBySlug, MIN_CALLS } from "../../shared/config/categories";
-import { cardList, errorMessage, faqList, founderCard, pageTitle, signupForm, trustNote, turnstileHead } from "./ui/components";
+import { cardList, errorMessage, faqList, founderCard, igLink, pageTitle, signupForm, trustNote, turnstileHead } from "./ui/components";
 import { layout, type SiteConfig } from "./ui/layout";
 import { FAQ } from "./faq";
 import { placePageData, placeSummary, websiteData } from "./geo";
@@ -33,6 +33,28 @@ ${errorMessage(error)}
 <div class="join"><div>${signupForm(cfg, { trust: false })}${trustNote()}</div>
 ${founderCard(cfg)}</div></div>
 ${faqList(FAQ)}`,
+  });
+}
+
+/** About: who Ayushi is, the vision, her art, and how to get involved. */
+export function aboutPage(cfg: SiteConfig): string {
+  const f = theme.founder;
+  const sections = theme.about
+    .map((s) => `<section><h2>${esc(s.heading)}</h2>${s.text.map((t) => `<p>${esc(t)}</p>`).join("")}</section>`)
+    .join("\n");
+  const contact = [`<a href="mailto:${esc(f.email)}?subject=${encodeURIComponent("Art Calls")}">${esc(f.email)}</a>`, theme.instagram ? igLink() : ""].filter(Boolean).join(" · ");
+  return layout(cfg, {
+    title: `About | ${theme.productName}`,
+    description: `${f.name} is an artist in Seattle, formerly Vancouver, who paints with coffee. ${theme.productName} is her free list of open calls for visual artists.`,
+    path: "/about",
+    markdown: false,
+    footer: false,
+    body: `<div class="aboutpage">
+<div class="me">${f.photo ? `<img class="face big" src="${cfg.basePath}/assets/${esc(f.photo)}" alt="${esc(f.name)}, smiling on a mountain trail" width="150" height="150">` : ""}
+<div>${pageTitle(f.hello)}<p class="lede">${esc(f.intro)} ${esc(f.line)}.</p></div></div>
+${sections}
+<p class="contact">${contact}</p>
+<a class="back" href="${cfg.basePath}/">← Get the calls every Monday</a></div>`,
   });
 }
 
@@ -113,7 +135,7 @@ export function unsubscribeConfirmPage(cfg: SiteConfig, token: string): string {
 
 export function sitemap(cfg: SiteConfig, today: string, calls: Opportunity[] = []): string {
   const browse = PLACES.flatMap((p) => liveCategories(calls, p, today).map(({ category }) => `/${p}/${category.slug}`));
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...PLACES.map((p) => `/${p}`), ...browse]
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...PLACES.map((p) => `/${p}`), "/about", ...browse]
     .map((u) => `<url><loc>${cfg.siteUrl}${u}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`)
     .join("")}</urlset>`;
 }

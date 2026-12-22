@@ -21,11 +21,18 @@ main{position:relative;z-index:1;margin:64px auto;padding:0 18px}
 nav.tabs{display:flex;gap:6px;padding-left:22px;position:relative;z-index:2}
 nav.tabs a{font:700 15px ${f.body};text-decoration:none;border:2px solid ${c.ink};border-bottom:0;border-radius:14px 14px 0 0;padding:9px 18px 8px;margin-bottom:-2px;min-height:42px;display:inline-flex;align-items:center;transition:transform .15s}
 nav.tabs a:hover{transform:translateY(-3px)}
+nav.tabs a.end{margin-left:auto;margin-right:22px}
 nav.tabs a[aria-current=page]{background:#fff;padding-bottom:10px;transform:none}
 .trust{font-size:13px;color:${c.soft};margin:14px 0 0;line-height:1.5}
 .ig{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;font-size:14px}
 .ig svg{width:18px;height:18px}
-@media (max-width:760px){nav.tabs{padding-left:10px}nav.tabs a{padding:8px 13px 7px;font-size:14px}}
+@media (max-width:760px){nav.tabs{padding-left:10px}nav.tabs a{padding:8px 13px 7px;font-size:14px}nav.tabs a.end{margin-right:10px}}
+@media (max-width:480px){nav.tabs{gap:4px;padding-left:6px}nav.tabs a{padding:7px 9px 6px;font-size:13px}nav.tabs a.end{margin-right:6px}}
+.aboutpage .me{display:flex;align-items:center;gap:22px;margin-bottom:8px}.aboutpage .me h1{margin-bottom:6px}
+.face.big{width:150px;height:150px;box-shadow:6px 6px 0 ${c.ink}}
+.aboutpage section{max-width:64ch;margin:22px 0}.aboutpage h2{font:700 30px/1.1 ${f.hand};margin:0 0 6px}.aboutpage p{margin:0 0 10px}
+.aboutpage .contact{margin:26px 0 8px;font-weight:700}
+@media (max-width:600px){.aboutpage .me{flex-direction:column;align-items:flex-start}.face.big{width:120px;height:120px}}
 .back{display:inline-block;font:700 26px/1.2 ${f.hand};text-decoration:none;margin:24px 0 0}
 .back:hover{text-decoration:underline}
 h1{font:700 52px/1 ${f.hand};margin:2px 0 4px}
