@@ -20,11 +20,12 @@ export interface Category {
 export const CATEGORIES: readonly Category[] = [
   { slug: "exhibitions", heading: "Exhibition calls", about: "gallery shows and group exhibitions", kind: "type", terms: ["exhibition"] },
   { slug: "grants", heading: "Art grants", about: "grants, fellowships and awards", kind: "type", terms: ["grant"] },
-  { slug: "public-art", heading: "Public art calls", about: "murals and public art commissions", kind: "type", terms: ["public-art", "public art"] },
+  { slug: "public-art", heading: "Public art calls", about: "murals and public art commissions", kind: "type", terms: ["public-art", "public art", "commission"] },
   { slug: "residencies", heading: "Artist residencies", about: "residencies and studio programs", kind: "type", terms: ["residency"] },
   { slug: "competitions", heading: "Art competitions", about: "art contests and prizes", kind: "type", terms: ["competition"] },
+  { slug: "art-markets", heading: "Art markets & fairs", about: "art markets, fairs and festival booths", kind: "type", terms: ["market"] },
+  { slug: "other", heading: "Other calls", about: "other opportunities for artists", kind: "type", terms: ["other"] },
   { slug: "photography", heading: "Photography calls", about: "calls open to photographers", kind: "medium", terms: ["photograph"] },
-  { slug: "painting", heading: "Painting and drawing calls", about: "calls open to painters and illustrators", kind: "medium", terms: ["paint", "drawing", "watercolor", "illustration", "2d"] },
   { slug: "sculpture", heading: "Sculpture calls", about: "calls open to sculptors and 3D work", kind: "medium", terms: ["sculpt", "3d", "installation", "ceramic"] },
 ];
 

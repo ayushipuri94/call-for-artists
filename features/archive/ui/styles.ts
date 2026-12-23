@@ -80,6 +80,9 @@ form{max-width:460px}
 .browse{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .chip{display:inline-block;padding:5px 12px;border:2px solid ${c.ink};border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;color:${c.ink};background:#fff}
 .chip:hover{background:${c.sun}}.chip.on{background:${c.ink};color:#fff}
+.chip.toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:${c.mint}}.chip.toggle input{width:16px;height:16px;margin:0;accent-color:${c.ink}}
+.chip.toggle:has(input:checked){background:${c.ink};color:#fff}
+body:has(#free-only:checked) .card:not(.free){display:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .faq{border-top:2px dashed #d9d0c3;margin-top:30px;padding-top:18px}
 .faq h2{font:700 30px/1.1 ${f.hand};margin:0 0 6px}

@@ -80,14 +80,20 @@ ${open.length ? cardList(open) : "<p>Nothing open right now. Check back Monday.<
 /** "Browse: Exhibition calls (10) · Art grants (3)": links to the place's browse-by pages that exist right now. */
 function browseLinks(cfg: SiteConfig, place: RegionCode, calls: Opportunity[], today: string, current?: string): string {
   const live = liveCategories(calls, place, today);
-  if (!live.length) return "";
+  const cat = current ? categoryBySlug(current) : undefined;
+  const shown = cat ? openCallsInCategory(calls, place, cat, today) : openCallsIn(calls, place, today);
+  // "Free to enter only": a checkbox that hides paid calls with CSS alone (styles.ts), no page reload.
+  const free = shown.some((o) => o.isFree) && shown.some((o) => !o.isFree)
+    ? `<label class="chip toggle"><input type="checkbox" id="free-only"> Free to enter only</label>`
+    : "";
+  if (!live.length && !free) return "";
   const links = live.map(({ category, count }) =>
     category.slug === current
       ? `<span class="chip on" aria-current="page">${esc(category.heading)} (${count})</span>`
       : `<a class="chip" href="${cfg.basePath}/${place}/${category.slug}">${esc(category.heading)} (${count})</a>`,
   );
   const all = current ? `<a class="chip" href="${cfg.basePath}/${place}">All calls</a>` : "";
-  return `<nav class="browse" aria-label="Browse by type">${all}${links.join("")}</nav>`;
+  return `<nav class="browse" aria-label="Browse by type">${all}${links.join("")}${free}</nav>`;
 }
 
 /**

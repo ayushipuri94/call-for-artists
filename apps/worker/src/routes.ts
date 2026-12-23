@@ -149,7 +149,8 @@ export const ROUTES: Route[] = [
     handle: async ({ app, param }) => {
       const [place, slug] = param.split("/") as [(typeof PLACES)[number], string];
       const page = categoryPage(app.site, place, slug, await app.storage.calls.all(), today());
-      return page ? html(page, 200, 600) : notFound(app);
+      // A page that's gone (renamed, or under 3 calls right now) sends people to the place's full list.
+      return page ? html(page, 200, 600) : Response.redirect(`${app.site.siteUrl}/${place}`, 302);
     },
   },
   // GEO: plain-text copies for AI answer engines (see features/archive/geo.ts).

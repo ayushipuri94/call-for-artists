@@ -18,6 +18,7 @@ export const OpportunityType = z.enum([
   "public-art",
   "commission",
   "competition",
+  "market",
   "other",
 ]);
 
