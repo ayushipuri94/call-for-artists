@@ -78,7 +78,7 @@ form{max-width:460px}
 @media (max-width:760px){.point::after{content:"\\2191"}}
 @media (max-width:760px){.join{grid-template-columns:1fr}.about{border-left:0;border-top:2px dashed #d9d0c3;padding:18px 0 0;margin-top:24px}}
 .list .lede{max-width:68ch}
-.browse{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.browse{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
 .chip{display:inline-block;padding:5px 12px;border:2px solid ${c.ink};border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;color:${c.ink};background:#fff}
 .chip:hover{background:${c.sun}}.chip.on{background:${c.ink};color:#fff}
 .chip.toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:${c.mint}}.chip.toggle input{width:16px;height:16px;margin:0;accent-color:${c.ink}}
