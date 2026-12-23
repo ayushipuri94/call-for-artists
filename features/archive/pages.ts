@@ -8,6 +8,7 @@ import { esc } from "../../shared/html";
 import type { Opportunity } from "../../shared/types/opportunity";
 import { liveCategories, openCallsIn, openCallsInCategory } from "../curate/view";
 import { categoryBySlug, MIN_CALLS } from "../../shared/config/categories";
+import { TOGGLES } from "../../shared/config/toggles";
 import { cardList, errorMessage, faqList, founderCard, igLink, pageTitle, signupForm, trustNote, turnstileHead } from "./ui/components";
 import { layout, type SiteConfig } from "./ui/layout";
 import { FAQ } from "./faq";
@@ -82,18 +83,18 @@ function browseLinks(cfg: SiteConfig, place: RegionCode, calls: Opportunity[], t
   const live = liveCategories(calls, place, today);
   const cat = current ? categoryBySlug(current) : undefined;
   const shown = cat ? openCallsInCategory(calls, place, cat, today) : openCallsIn(calls, place, today);
-  // "Free to enter only": a checkbox that hides paid calls with CSS alone (styles.ts), no page reload.
-  const free = shown.some((o) => o.isFree) && shown.some((o) => !o.isFree)
-    ? `<label class="chip toggle"><input type="checkbox" id="free-only"> Free to enter only</label>`
-    : "";
-  if (!live.length && !free) return "";
+  // On/off filters (shared/config/toggles.ts), shown only where they'd change the list.
+  const toggles = TOGGLES.filter((t) => shown.some(t.matches) && !shown.every(t.matches))
+    .map((t) => `<label class="chip toggle"><input type="checkbox" id="only-${t.id}"> ${esc(t.label)}</label>`)
+    .join("");
+  if (!live.length && !toggles) return "";
   const links = live.map(({ category, count }) =>
     category.slug === current
       ? `<span class="chip on" aria-current="page">${esc(category.heading)} (${count})</span>`
       : `<a class="chip" href="${cfg.basePath}/${place}/${category.slug}">${esc(category.heading)} (${count})</a>`,
   );
   const all = current ? `<a class="chip" href="${cfg.basePath}/${place}">All calls</a>` : "";
-  return `<nav class="browse" aria-label="Browse by type">${all}${links.join("")}${free}</nav>`;
+  return `<nav class="browse" aria-label="Browse by type">${all}${links.join("")}${toggles}</nav>`;
 }
 
 /**

@@ -1,5 +1,6 @@
 /** Reusable pieces of the website. Each is used on more than one page, or by the Worker. */
 import { doodleSvg, UNDERLINE } from "../../../shared/brand/doodles";
+import { toggleClasses } from "../../../shared/config/toggles";
 import { accent, theme } from "../../../shared/brand/theme";
 import { REGIONS, REGION_KEYS, type Region } from "../../../shared/config/regions";
 import { esc } from "../../../shared/html";
@@ -59,7 +60,7 @@ const staticNoticeScript = (text: string) =>
 export function callCard(o: Opportunity, i: number): string {
   const v = callView(o);
   const meta = [v.isFree ? `<b>${esc(v.fee)}</b>` : esc(v.fee), esc(v.compensation)].filter(Boolean).join(" · ");
-  return `<article class="card${v.isFree ? " free" : ""}" style="box-shadow:4px 4px 0 ${accent(i)}">
+  return `<article class="card${toggleClasses(o)}" style="box-shadow:4px 4px 0 ${accent(i)}">
 <div><h3><a href="${esc(v.url)}" rel="nofollow noopener">${esc(v.title)}</a></h3><div class="where">${esc(v.where)}</div><p>${esc(v.summary)}</p></div>
 <div class="side"><span class="when">${esc(v.deadline)}</span>${v.accepts ? `<div class="meta"><b>Accepts:</b> ${esc(v.accepts)}</div>` : ""}${meta ? `<div class="meta">${meta}</div>` : ""}</div></article>`;
 }

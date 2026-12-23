@@ -136,3 +136,18 @@ describe("browse-by pages", async () => {
     expect(categoryPage(cfg, "seattle", "nonsense", three, "2026-12-21")).toBeNull();
   });
 });
+
+import { TOGGLES, toggleClasses, toggleCss } from "../../shared/config/toggles";
+
+describe("toggles", () => {
+  it("tags matching cards and hides the rest when ticked", () => {
+    const free = { isFree: true } as Parameters<typeof toggleClasses>[0];
+    const paid = { isFree: false } as Parameters<typeof toggleClasses>[0];
+    expect(toggleClasses(free)).toBe(" t-free");
+    expect(toggleClasses(paid)).toBe("");
+    for (const t of TOGGLES) {
+      expect(t.id).toMatch(/^[a-z-]+$/);
+      expect(toggleCss()).toContain(`#only-${t.id}:checked) .card:not(.t-${t.id})`);
+    }
+  });
+});
